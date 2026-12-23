@@ -136,6 +136,8 @@ export interface ProfileData {
   aboutChapters: AboutChapter[];
 }
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/$/, '');
+
 export const PROFILE: ProfileData = {
   name: 'Parichay Gupta',
   initials: 'PG',
@@ -176,7 +178,7 @@ export const PROFILE: ProfileData = {
     },
   },
   resume: {
-    path: '/resume.pdf',
+    path: `${BASE_PATH}/resume.pdf`,
     todo: 'TODO: Add your public resume copy at public/resume.pdf (without phone/home address)',
   },
   stats: [
