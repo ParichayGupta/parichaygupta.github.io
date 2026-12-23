@@ -1,0 +1,1 @@
+import{u as r,w as i,x as u}from"./index-DGhIE_5u.js";function d({children:t,className:e="",delay:o=0,y:n=20}){return r()?i.jsx("div",{className:e,children:t}):i.jsx(u.div,{initial:{opacity:0,y:n},whileInView:{opacity:1,y:0},viewport:{once:!0,amount:.15},transition:{duration:.45,delay:o,ease:[.22,1,.36,1]},className:e,children:t})}export{d as S};

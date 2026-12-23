@@ -1,0 +1,519 @@
+@import "tailwindcss";
+@source "../";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-script: "Caveat", cursive;
+
+  --color-paper: #fffaf5;
+  --color-paper-elevated: #ffffff;
+  --color-obsidian: #0f0e17;
+  --color-obsidian-elevated: #171624;
+  --color-ink: #16151d;
+  --color-chalk: #fffffe;
+
+  --color-accent: #5b4bff;
+  --color-accent-bright: #8b7cff;
+  --color-coral: #ff6b4a;
+  --color-sky: #38bdf8;
+  --color-sunny: #fbbf24;
+  --color-mint: #10b981;
+  --color-berry: #ec4899;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --surface: #fffaf5;
+    --surface-card: #ffffff;
+    --text-primary: #16151d;
+    --text-muted: #525061;
+    --border-hairline: rgba(22, 21, 29, 0.1);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --surface: #0f0e17;
+    --surface-card: #171624;
+    --text-primary: #fffffe;
+    --text-muted: #a7a9be;
+    --border-hairline: rgba(255, 255, 254, 0.12);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Colorful galaxy nebula canvas with cosmic coordinate grid */
+.bg-notebook-grid {
+  background-color: #fbf7ff;
+  background-image:
+    radial-gradient(ellipse 60% 42% at 15% 12%, rgba(255, 107, 74, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 18%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(ellipse 50% 42% at 52% 48%, rgba(236, 72, 153, 0.10), transparent 68%),
+    radial-gradient(ellipse 55% 44% at 22% 82%, rgba(16, 185, 129, 0.12), transparent 65%),
+    radial-gradient(ellipse 48% 38% at 82% 85%, rgba(251, 191, 36, 0.13), transparent 64%),
+    linear-gradient(to right, rgba(91, 75, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 72, 153, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.dark .bg-notebook-grid {
+  background-color: #090714;
+  background-image:
+    radial-gradient(ellipse 62% 44% at 14% 12%, rgba(255, 107, 74, 0.18), transparent 65%),
+    radial-gradient(ellipse 58% 42% at 86% 18%, rgba(56, 189, 248, 0.18), transparent 62%),
+    radial-gradient(ellipse 54% 46% at 50% 48%, rgba(139, 124, 255, 0.16), transparent 68%),
+    radial-gradient(ellipse 56% 42% at 20% 84%, rgba(16, 185, 129, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 84% 84%, rgba(236, 72, 153, 0.16), transparent 64%),
+    linear-gradient(to right, rgba(139, 124, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.sticker-shadow {
+  box-shadow: 0 10px 28px -10px rgba(91, 75, 255, 0.18), 0 4px 12px -2px rgba(236, 72, 153, 0.10);
+}
+
+.dark .sticker-shadow {
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.65), 0 0 24px -8px rgba(91, 75, 255, 0.25);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0.94;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 90ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes space-warp-bar {
+  0% {
+    transform: translate3d(var(--warp-from, -22vw), 0, 0) scaleX(0.82);
+    opacity: var(--warp-min-op, 0.25);
+  }
+  50% {
+    opacity: var(--warp-max-op, 0.95);
+  }
+  100% {
+    transform: translate3d(var(--warp-to, 22vw), 0, 0) scaleX(1.18);
+    opacity: var(--warp-min-op, 0.3);
+  }
+}
+
+@keyframes cosmic-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes cosmic-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-space-warp-bar {
+  animation: space-warp-bar var(--warp-dur, 3.4s) cubic-bezier(0.45, 0.05, 0.55, 0.95)
+    var(--warp-delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+.animate-cosmic-twinkle {
+  animation: cosmic-star-twinkle var(--twinkle-dur, 3s) ease-in-out var(--twinkle-delay, 0s)
+    infinite;
+}
+
+.animate-cosmic-orbit {
+  animation: cosmic-orbit-spin 8s linear infinite;
+}
+
+@keyframes liquid-wobble {
+  0%,
+  100% {
+    border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%;
+  }
+  33% {
+    border-radius: 46% 54% 48% 52% / 53% 47% 52% 48%;
+  }
+  66% {
+    border-radius: 51% 49% 46% 54% / 47% 52% 49% 51%;
+  }
+}
+
+.animate-liquid-orb {
+  animation: liquid-wobble var(--orb-dur, 7.5s) ease-in-out var(--orb-delay, 0s) infinite;
+}
+
+/* Liquid Glass Chromatic Edge Dispersion inspired by React Bits Liquid Circles */
+.liquid-glass-ring {
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    -3px 0 18px -2px rgba(255, 107, 74, 0.28),
+    3px 0 18px -2px rgba(56, 189, 248, 0.30),
+    0 -2px 16px -2px rgba(251, 191, 36, 0.22),
+    inset 0 0 24px rgba(139, 124, 255, 0.08);
+}
+
+.dark .liquid-glass-ring {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    -4px 0 22px -2px rgba(255, 107, 74, 0.34),
+    4px 0 22px -2px rgba(56, 189, 248, 0.36),
+    0 2px 20px -2px rgba(236, 72, 153, 0.24),
+    inset 0 0 28px rgba(56, 189, 248, 0.12);
+}
+
+/* Liquid Glass Header Bar matching cosmic chromatic refraction */
+.liquid-glass-header {
+  background-color: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 28px -12px rgba(91, 75, 255, 0.18),
+    0 2px 14px -4px rgba(56, 189, 248, 0.15);
+}
+
+.dark .liquid-glass-header {
+  background-color: rgba(11, 9, 24, 0.46);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.14),
+    0 10px 30px -12px rgba(0, 0, 0, 0.65),
+    0 2px 16px -4px rgba(236, 72, 153, 0.16);
+}
+
+@keyframes hero-gradient-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.hero-glyph-fill {
+  background-image: linear-gradient(
+    120deg,
+    #ff4d2e 0%,
+    #db2777 25%,
+    #4f46e5 50%,
+    #0284c7 75%,
+    #f59e0b 90%,
+    #ff4d2e 100%
+  );
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(91, 75, 255, 0.22));
+  animation: hero-gradient-flow 7s ease-in-out var(--glyph-delay, 0s) infinite;
+  transition: filter 220ms ease-out;
+}
+
+.hero-glyph-fill[data-floating='true'] {
+  filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.52))
+    drop-shadow(0 0 28px rgba(56, 189, 248, 0.45));
+}
+
+.dark .hero-glyph-fill {
+  background-image: linear-gradient(
+    120deg,
+    #ff7a59 0%,
+    #f472b6 24%,
+    #a78bfa 50%,
+    #38bdf8 74%,
+    #fde047 90%,
+    #ff7a59 100%
+  );
+  filter: drop-shadow(0 0 14px rgba(139, 124, 255, 0.34));
+}
+
+@keyframes star-beam-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes star-pulse-ring {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes star-nova-outburst {
+  0%,
+  72%,
+  100% {
+    transform: scale(0.96) rotate(0deg);
+    opacity: 0.88;
+  }
+  84% {
+    transform: scale(1.16) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes star-plasma-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes star-binary-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-star-beam {
+  transform-origin: center;
+  animation: star-beam-sweep 3.4s linear infinite;
+}
+
+.animate-star-pulse-a {
+  transform-origin: center;
+  animation: star-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-star-pulse-b {
+  transform-origin: center;
+  animation: star-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1.1s infinite;
+}
+
+.animate-star-nova {
+  transform-origin: center;
+  animation: star-nova-outburst 4.2s ease-in-out infinite;
+}
+
+.animate-star-plasma {
+  transform-origin: center;
+  animation: star-plasma-spin 14s linear infinite;
+}
+
+.animate-star-binary {
+  transform-origin: center;
+  animation: star-binary-orbit 7.5s linear infinite;
+}
+
+@keyframes minimal-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-minimal-fade {
+  animation: minimal-fade-in 260ms ease-out both;
+}
+
+.dark .hero-glyph-fill[data-floating='true'] {
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.65))
+    drop-shadow(0 0 34px rgba(56, 189, 248, 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glyph-fill {
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    animation: none;
+    filter: none;
+    color: #5b4bff;
+    transition: color 200ms ease;
+  }
+
+  .hero-glyph-fill:hover {
+    color: #ec4899;
+  }
+
+  .dark .hero-glyph-fill {
+    background-image: none;
+    filter: none;
+    color: #8b7cff;
+  }
+
+  .dark .hero-glyph-fill:hover {
+    color: #38bdf8;
+  }
+}
+
+/* Blueprint minimal surface, 24px graph grid, ruled paper cards & pixel tag pills */
+.minimal-blueprint {
+  --q-bg: #f4f4f1;
+  --q-ink: #16171a;
+  --q-muted: #5b5e66;
+  --q-blue: #2b4bd6;
+  --q-terra: #b24a26;
+  --q-peach: #e57e57;
+  --q-grid: rgba(43, 75, 214, 0.07);
+  --q-line: rgba(22, 23, 26, 0.14);
+  --q-card: #ffffff;
+  background-color: var(--q-bg);
+  color: var(--q-ink);
+}
+
+.dark .minimal-blueprint {
+  --q-bg: #131417;
+  --q-ink: #f4f4f1;
+  --q-muted: #a1a3ad;
+  --q-blue: #7894ff;
+  --q-terra: #e8825c;
+  --q-peach: #e8825c;
+  --q-grid: rgba(120, 146, 255, 0.08);
+  --q-line: rgba(244, 244, 241, 0.15);
+  --q-card: #1a1b20;
+  background-color: var(--q-bg);
+  color: var(--q-ink);
+}
+
+.minimal-grid-bg {
+  background-image:
+    linear-gradient(var(--q-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--q-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.minimal-paper-card {
+  position: relative;
+  background-color: var(--q-card);
+  background-image:
+    linear-gradient(var(--q-terra), var(--q-terra)),
+    repeating-linear-gradient(
+      transparent 0px,
+      transparent 27px,
+      var(--q-grid) 27px,
+      var(--q-grid) 28px
+    );
+  background-size: 100% 2px, 100% 100%;
+  background-repeat: no-repeat, repeat;
+  border: 1px solid var(--q-ink);
+  box-shadow: 0 2px 0 rgba(22, 23, 26, 0.06), 0 18px 40px rgba(22, 23, 26, 0.06);
+}
+
+.dark .minimal-paper-card {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.minimal-tag-pill {
+  background-color: var(--q-card);
+  color: var(--q-ink);
+  border: 1.5px solid var(--q-ink);
+  box-shadow: 2px 3px 0 var(--q-terra);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.minimal-tag-pill:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 var(--q-blue);
+}
+
+.minimal-dashed-underline {
+  background-image: linear-gradient(90deg, var(--q-terra) 55%, transparent 55%);
+  background-size: 6px 1.5px;
+  background-repeat: repeat-x;
+  background-position: 0 96%;
+}
+
+.minimal-link-step {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 260ms steps(6), color 150ms ease;
+}
+
+.minimal-link-step:hover,
+.minimal-link-step:focus-visible {
+  color: var(--q-blue);
+  background-size: 100% 1px;
+}
+
+@keyframes minimal-heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.minimal-heart:hover svg {
+  animation: minimal-heart-beat 0.8s steps(2) infinite;
+}
