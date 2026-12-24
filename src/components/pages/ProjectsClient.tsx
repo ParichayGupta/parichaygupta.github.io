@@ -11,14 +11,17 @@ import {
   type ProjectItem,
 } from '@/data/profile';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
-import { CosmicProjectCard } from '@/components/CosmicProjectCard';
-import type { KpiAccent, KpiCelestial } from '@/components/KpiCard';
+import {
+  CosmicProjectCard,
+  type CosmicAccent,
+  type CosmicCelestial,
+} from '@/components/CosmicProjectCard';
 
 type ProjectFilter = 'All' | ProjectCategory;
 
 const FILTERS: ProjectFilter[] = ['All', 'Full Stack', 'Backend', 'Enterprise'];
 
-const PROJECT_STYLES: ReadonlyArray<{ accent: KpiAccent; celestial: KpiCelestial }> = [
+const PROJECT_STYLES: ReadonlyArray<{ accent: CosmicAccent; celestial: CosmicCelestial }> = [
   { accent: 'coral', celestial: 'planet' },
   { accent: 'cyan', celestial: 'comet' },
   { accent: 'amber', celestial: 'galaxy' },

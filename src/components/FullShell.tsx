@@ -58,7 +58,7 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col">
+      <div className="relative flex min-h-screen flex-col bg-[#fbf7ff] dark:bg-[#090714]">
         <AnimatePresence>
           {showBoot && !recruiterMode && <SpaceBootSplash onDone={finishBoot} />}
         </AnimatePresence>

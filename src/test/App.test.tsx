@@ -9,7 +9,7 @@ import { ExploreClient } from '@/components/pages/ExploreClient';
 import { MinimalClient } from '@/components/pages/MinimalClient';
 import { MinimalShell } from '@/components/MinimalShell';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { KpiCard } from '@/components/KpiCard';
+import { CosmicOrbitTimeline } from '@/components/CosmicOrbitTimeline';
 import { QuoteSection } from '@/components/QuoteSection';
 import { QUOTES } from '@/data/quotes';
 
@@ -30,6 +30,15 @@ describe('Portfolio Next.js App', () => {
     expect(
       await screen.findByRole('heading', { name: /Parichay Gupta/i })
     ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('heading', { name: /From Indore Classrooms to/i })
+    ).toBeInTheDocument();
+
+    const footer = document.querySelector('footer');
+    expect(footer).toBeInTheDocument();
+    expect(footer?.querySelectorAll('a')).toHaveLength(0);
+    expect(footer?.textContent).toMatch(/Parichay Gupta\. All rights reserved\./i);
 
     const scatterTarget = screen.getByRole('heading', { name: /Parichay Gupta/i }).firstElementChild;
     if (scatterTarget) {
@@ -234,7 +243,7 @@ describe('Portfolio Next.js App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders shared KpiCard and non-repeating QuoteSection from 30 quotes', async () => {
+  it('renders interactive CosmicOrbitTimeline and non-repeating QuoteSection from 30 quotes', async () => {
     expect(QUOTES).toHaveLength(30);
     expect(new Set(QUOTES).size).toBe(30);
 
@@ -242,21 +251,19 @@ describe('Portfolio Next.js App', () => {
 
     render(
       <div>
-        <KpiCard
-          value={480}
-          suffix="+"
-          label="DSA Problems Solved"
-          detail="599-day streak on Scaler"
-          badge="03 · Streak Comet"
-          celestial="comet"
-          accent="rose"
-        />
+        <CosmicOrbitTimeline />
         <QuoteSection />
       </div>
     );
 
-    expect(screen.getByText(/DSA Problems Solved/i)).toBeInTheDocument();
-    expect(screen.getByText(/599-day streak on Scaler/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Engineering Milestones & Capabilities/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /High-Throughput Core APIs/i }));
+    expect(
+      screen.getByRole('heading', { name: /Event-Driven Microservices & Distributed Caching/i })
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       const nextIdx = window.localStorage.getItem('pg_last_quote_idx');

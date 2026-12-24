@@ -14,7 +14,6 @@ import {
 } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { useTheme } from '@/context/ThemeContext';
-import { SunEmblem } from '@/components/GalaxyEmblems';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', pill: 'from-coral/20 to-sunny/25 text-ink dark:text-chalk' },
@@ -44,20 +43,75 @@ export function Navbar({ onOpenCommandPalette, onSwitchToMinimal }: NavbarProps)
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-coral/40 via-sky/45 to-berry/40"
       />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Link
             href="/"
             onClick={() => {
               setMobileOpen(false);
               setRecruiterMode(false);
             }}
-            className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="group relative inline-flex items-center px-1.5 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sunny via-coral to-berry font-mono text-xs font-bold tracking-tight text-white shadow-sm transition-transform group-hover:-rotate-6">
-              <SunEmblem className="absolute -top-1.5 -right-1.5 h-4 w-4 opacity-90" />
-              {PROFILE.initials}
+            {/* Orbital ring swoop, tiny planetoid & twinkling star sparkles around wordmark */}
+            <svg
+              viewBox="0 0 184 42"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-2 -inset-y-1 h-[calc(100%+8px)] w-[calc(100%+16px)] opacity-85 transition-transform duration-300 group-hover:scale-105"
+            >
+              <defs>
+                <linearGradient id="nav-wordmark-orbit" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stopColor="#ff6b4a" stopOpacity="0.65" />
+                  <stop offset="50%" stopColor="#5b4bff" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.75" />
+                </linearGradient>
+              </defs>
+              {/* Angled galaxy orbit trace */}
+              <ellipse
+                cx="92"
+                cy="21"
+                rx="86"
+                ry="12"
+                transform="rotate(-4.5 92 21)"
+                stroke="url(#nav-wordmark-orbit)"
+                strokeWidth="1.2"
+                strokeDasharray="4 3"
+              />
+              {/* Orbiting mini exoplanet at top-right */}
+              <circle cx="169" cy="11" r="2.8" fill="#38bdf8" />
+              <ellipse
+                cx="169"
+                cy="11"
+                rx="5.5"
+                ry="1.8"
+                transform="rotate(-24 169 11)"
+                stroke="#fbbf24"
+                strokeWidth="1"
+              />
+              {/* Tiny golden crescent dot bottom-left */}
+              <circle cx="12" cy="29" r="2" fill="#ff6b4a" fillOpacity="0.85" />
+            </svg>
+
+            {/* 4-point pulsar star accents */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -top-0.5 left-0 text-[10px] leading-none text-amber-500 dark:text-sunny ${
+                reduced ? '' : 'kpi-twinkle'
+              }`}
+            >
+              ✦
             </span>
-            <span className="hidden font-script text-2xl font-bold tracking-tight text-ink sm:inline dark:text-chalk">
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute right-0.5 -bottom-0.5 text-[9px] leading-none text-sky-500 dark:text-sky ${
+                reduced ? '' : 'kpi-twinkle'
+              }`}
+              style={{ animationDelay: '1.1s' }}
+            >
+              ✦
+            </span>
+
+            <span className="relative z-10 bg-gradient-to-r from-[#ff5e3a] via-[#5b4bff] to-[#0ea5e9] bg-clip-text font-script text-[22px] font-bold tracking-tight whitespace-nowrap text-transparent sm:text-[26px] dark:from-[#fbbf24] dark:via-[#ec4899] dark:to-[#38bdf8]">
               {PROFILE.name}
             </span>
           </Link>

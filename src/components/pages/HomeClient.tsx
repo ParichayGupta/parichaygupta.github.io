@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   motion,
   useReducedMotion,
+  useScroll,
+  useTransform,
 } from 'motion/react';
 import {
+  FiArrowDown,
   FiArrowRight,
   FiArrowUpRight,
   FiCheck,
@@ -16,30 +19,26 @@ import { MagneticButton } from '@/components/MagneticButton';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { SkillConstellation } from '@/components/SkillConstellation';
 import { TextScatter } from '@/components/TextScatter';
-import { KpiCard, type KpiAccent, type KpiCelestial } from '@/components/KpiCard';
-import { CosmicProjectCard } from '@/components/CosmicProjectCard';
+import {
+  CosmicProjectCard,
+  type CosmicAccent,
+  type CosmicCelestial,
+} from '@/components/CosmicProjectCard';
+import { CosmicOrbitTimeline } from '@/components/CosmicOrbitTimeline';
+import { HomeStorySection } from '@/components/HomeStorySection';
 import { QuoteSection } from '@/components/QuoteSection';
 import {
   SunEmblem,
   PlanetEmblem,
+  StarEmblem,
 } from '@/components/GalaxyEmblems';
 
-const PROJECT_COSMIC_META: ReadonlyArray<{ accent: KpiAccent; celestial: KpiCelestial }> = [
+const PROJECT_COSMIC_META: ReadonlyArray<{ accent: CosmicAccent; celestial: CosmicCelestial }> = [
   { accent: 'coral', celestial: 'planet' },
   { accent: 'cyan', celestial: 'comet' },
   { accent: 'amber', celestial: 'galaxy' },
   { accent: 'emerald', celestial: 'satellite' },
 ];
-
-const STAT_META: Record<
-  string,
-  { badge: string; celestial: KpiCelestial; accent: KpiAccent }
-> = {
-  exp: { badge: '01 · Trajectory', celestial: 'rocket', accent: 'amber' },
-  dau: { badge: '02 · Orbital Scale', celestial: 'satellite', accent: 'cyan' },
-  dsa: { badge: '03 · Streak Comet', celestial: 'comet', accent: 'rose' },
-  coverage: { badge: '04 · Orbit Shield', celestial: 'planet', accent: 'emerald' },
-};
 
 function TypewriterRoles({ roles }: { roles: string[] }) {
   const reduced = useReducedMotion();
@@ -87,14 +86,30 @@ function TypewriterRoles({ roles }: { roles: string[] }) {
 export function HomeClient() {
   const reduced = useReducedMotion();
   const [airdropDismissed, setAirdropDismissed] = useState(false);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const projectsRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroRoleY = useTransform(heroScroll, [0, 1], [0, -24]);
+  const heroConstellationY = useTransform(heroScroll, [0, 1], [0, 26]);
+  const scrollCueOpacity = useTransform(heroScroll, [0, 0.35], [1, 0]);
+
+  const { scrollYProgress: projectsScroll } = useScroll({
+    target: projectsRef,
+    offset: ['start end', 'end start'],
+  });
+  const projectsHeaderX = useTransform(projectsScroll, [0, 1], [-12, 12]);
 
   const featuredProjects = PROFILE.projects.filter((p) => p.featured);
   const isPlayful = !reduced;
 
   return (
     <div className="bg-notebook-grid overflow-x-clip">
-      {/* Colorful Galaxy Hero */}
-      <div>
+      {/* Act I · Launchpad Hero with Scroll Depth */}
+      <div ref={heroRef}>
         <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pt-14">
           {/* Top Centered Signature Header */}
           <div className="mx-auto max-w-6xl text-center">
@@ -117,8 +132,11 @@ export function HomeClient() {
             </p>
           </div>
 
-          {/* Current Role Card (Solar Core) Positioned Directly Above the Star Constellation */}
-          <div className="mx-auto mt-8 max-w-2xl">
+          {/* Current Role Card (Solar Core) with Gentle Scroll Lift */}
+          <motion.div
+            style={reduced ? undefined : { y: heroRoleY }}
+            className="mx-auto mt-8 max-w-2xl will-change-transform"
+          >
             <motion.div
               animate={isPlayful ? { rotate: -0.6 } : { rotate: 0 }}
               whileHover={reduced ? undefined : { rotate: 0, y: -3 }}
@@ -140,10 +158,15 @@ export function HomeClient() {
                 security vault migration, 50+ prod fixes.
               </p>
             </motion.div>
-          </div>
+          </motion.div>
 
-          {/* Enlarged Frameless Interactive Skill Star Constellation Directly Under Name & Current Role */}
-          <SkillConstellation />
+          {/* Enlarged Frameless Interactive Skill Star Constellation with Scroll Parallax */}
+          <motion.div
+            style={reduced ? undefined : { y: heroConstellationY }}
+            className="will-change-transform"
+          >
+            <SkillConstellation />
+          </motion.div>
 
           {/* Primary Galaxy Navigation CTAs */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -170,49 +193,43 @@ export function HomeClient() {
               Typographic Wall →
             </MagneticButton>
           </div>
+
+          {/* Scroll Cue into the Story Spine */}
+          <motion.div
+            style={reduced ? undefined : { opacity: scrollCueOpacity }}
+            className="mt-8 flex justify-center"
+          >
+            <a
+              href="#story-log"
+              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/75 px-3.5 py-1.5 font-mono text-[11px] text-black/60 backdrop-blur-xs transition-colors hover:border-accent hover:text-accent dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-sky dark:hover:text-sky"
+            >
+              <span>Scroll to read mission log</span>
+              <FiArrowDown className="h-3 w-3 animate-bounce" />
+            </a>
+          </motion.div>
         </section>
       </div>
 
-      {/* Cosmic Telemetry Stats */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <ScrollReveal>
-          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PROFILE.stats.map((stat, idx) => {
-              const meta = STAT_META[stat.id] ?? {
-                badge: `0${idx + 1} · Metric`,
-                celestial: 'planet' as KpiCelestial,
-                accent: 'cyan' as KpiAccent,
-              };
-              return (
-                <KpiCard
-                  key={stat.id}
-                  value={stat.value}
-                  decimals={stat.decimals}
-                  suffix={stat.suffix}
-                  label={stat.label}
-                  detail={stat.detail}
-                  badge={meta.badge}
-                  celestial={meta.celestial}
-                  accent={meta.accent}
-                />
-              );
-            })}
-          </div>
-        </ScrollReveal>
-      </section>
+      {/* Act II · Scroll-Lit Engineering Story */}
+      <div id="story-log">
+        <HomeStorySection />
+      </div>
 
-      {/* Featured Exoplanet Projects */}
-      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      {/* Act III · Cosmic Mission Orbit Trajectory */}
+      <CosmicOrbitTimeline />
+
+      {/* Act IV · Featured Exoplanet Projects with Scroll Drift */}
+      <section ref={projectsRef} className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <ScrollReveal>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
+            <motion.div style={reduced ? undefined : { x: projectsHeaderX }}>
               <p className="font-mono text-xs uppercase tracking-widest text-coral dark:text-sunny">
                 * Planetary Systems · Recently Built &amp; Shipped
               </p>
               <h2 className="mt-1 font-serif text-3xl tracking-tight text-ink sm:text-4xl dark:text-chalk">
                 Featured Systems &amp; Projects
               </h2>
-            </div>
+            </motion.div>
             <Link
               href="/projects"
               className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 font-mono text-xs font-semibold text-accent hover:bg-accent/15 dark:border-sky/30 dark:bg-sky/10 dark:text-sky"
@@ -264,27 +281,45 @@ export function HomeClient() {
           </div>
 
           <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Orbiting Moon DSA Streak Card */}
-            <KpiCard
-              value={480}
-              suffix="+"
-              label="DSA Problems Solved"
-              detail="599-day streak on Scaler"
-              badge="Lunar · DSA Orbit"
-              celestial="moon"
-              accent="indigo"
-            />
+            {/* Git History Orbit Portal */}
+            <motion.div
+              animate={isPlayful ? { rotate: 0.9 } : { rotate: 0 }}
+              whileHover={reduced ? undefined : { scale: 1.02, rotate: 0 }}
+              className="flex"
+            >
+              <Link
+                href="/experience"
+                className="sticker-shadow flex w-full items-center gap-3.5 rounded-2xl border border-emerald-400/45 bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-500 p-5 text-white transition-shadow hover:shadow-lg"
+              >
+                <SunEmblem className="h-9 w-9 shrink-0" />
+                <div>
+                  <div className="font-mono text-xs font-bold">Orbit_Commit_Log</div>
+                  <div className="mt-0.5 font-mono text-[11px] opacity-90">
+                    KPMG · Cognizant History →
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
 
-            {/* Spiral Galaxy Core Scale Card */}
-            <KpiCard
-              value={100}
-              suffix="k+"
-              label="Daily Active Users"
-              detail="Kafka 0-loss · Sub-200ms"
-              badge="Galaxy · Core Scale"
-              celestial="galaxy"
-              accent="coral"
-            />
+            {/* Story Chapters & Craft Portal */}
+            <motion.div
+              animate={isPlayful ? { rotate: -0.9 } : { rotate: 0 }}
+              whileHover={reduced ? undefined : { scale: 1.02, rotate: 0 }}
+              className="flex"
+            >
+              <Link
+                href="/about"
+                className="sticker-shadow flex w-full items-center gap-3.5 rounded-2xl border border-pink-400/45 bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-500 p-5 text-white transition-shadow hover:shadow-lg"
+              >
+                <StarEmblem className="h-9 w-9 shrink-0" color="#fef08a" />
+                <div>
+                  <div className="font-mono text-xs font-bold">Origin_Chapters</div>
+                  <div className="mt-0.5 font-mono text-[11px] opacity-90">
+                    Scaler Streak &amp; Journey →
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
 
             {/* Selected Works Exoplanet Portal */}
             <motion.div

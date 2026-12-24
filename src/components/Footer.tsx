@@ -1,75 +1,69 @@
 'use client';
 
-import Link from 'next/link';
-import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa6';
-import { FiMail } from 'react-icons/fi';
+import { useEffect, useState } from 'react';
 import { PROFILE } from '@/data/profile';
-import { PlanetEmblem, NebulaEmblem } from '@/components/GalaxyEmblems';
+import { PlanetEmblem, NebulaEmblem, StarEmblem } from '@/components/GalaxyEmblems';
 
 export function Footer() {
+  const [year, setYear] = useState(2026);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
-    <footer className="relative z-10 border-t border-black/10 bg-paper/95 py-10 backdrop-blur-xs dark:border-white/10 dark:bg-obsidian/95">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
-        <div className="flex items-center gap-3.5">
-          <PlanetEmblem className="h-10 w-10 shrink-0" from="#ff6b4a" to="#5b4bff" ringColor="#38bdf8" />
-          <div>
-            <p className="font-script text-3xl font-bold text-ink dark:text-chalk">
-              {PROFILE.name}
-            </p>
-            <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-black/60 dark:text-white/60">
-              <NebulaEmblem className="h-3.5 w-3.5 shrink-0" />
-              <span>{PROFILE.title} · {PROFILE.yearsExperience} years in orbit</span>
+    <footer className="relative z-10 overflow-hidden border-t border-black/10 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-[#090714]/85">
+      {/* Top Prismatic Galaxy Rim */}
+      <div
+        aria-hidden="true"
+        className="h-[1.5px] w-full bg-gradient-to-r from-coral/70 via-sunny/75 via-mint/70 to-sky/75"
+      />
+
+      {/* Soft Cosmic Nebula Wash Inside Footer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_90%_at_15%_50%,rgba(91,75,255,0.08),transparent_65%),radial-gradient(ellipse_50%_90%_at_85%_50%,rgba(56,189,248,0.09),transparent_65%)] dark:bg-[radial-gradient(ellipse_55%_90%_at_15%_50%,rgba(139,124,255,0.16),transparent_65%),radial-gradient(ellipse_50%_90%_at_85%_50%,rgba(236,72,153,0.12),transparent_65%)]"
+      />
+
+      <div className="relative mx-auto max-w-6xl px-4 py-9 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          {/* Cosmic Signature Block */}
+          <div className="flex items-center gap-4">
+            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-xs dark:border-white/15 dark:from-[#161233] dark:via-[#12102a] dark:to-[#0c1a32]">
+              <PlanetEmblem
+                className="h-9 w-9"
+                from="#ff6b4a"
+                to="#5b4bff"
+                ringColor="#38bdf8"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="bg-gradient-to-r from-accent via-berry to-coral bg-clip-text font-script text-3xl font-bold text-transparent dark:from-sky dark:via-accent-bright dark:to-sunny">
+                  {PROFILE.name}
+                </p>
+                <StarEmblem className="h-4 w-4 shrink-0" color="#fbbf24" />
+              </div>
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs text-black/65 dark:text-white/65">
+                <NebulaEmblem className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {PROFILE.title} · {PROFILE.yearsExperience} years in orbit
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* Tech Orbit Signature & Copyright (No Links) */}
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/85 px-3.5 py-1 font-mono text-[11px] text-black/70 shadow-2xs dark:border-white/12 dark:bg-white/5 dark:text-slate-200/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+              {PROFILE.headlineSubtitle}
+            </span>
+            <p className="font-mono text-xs text-black/60 dark:text-white/60">
+              &copy; {year} {PROFILE.name}. All rights reserved.
             </p>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={PROFILE.links.linkedin}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-sky/40 bg-sky/12 text-sky-700 transition-transform hover:-translate-y-0.5 dark:text-sky"
-          >
-            <FaLinkedinIn className="h-4 w-4" />
-          </a>
-          <a
-            href={PROFILE.links.github}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-accent/40 bg-accent/12 text-accent transition-transform hover:-translate-y-0.5 dark:text-accent-bright"
-          >
-            <FaGithub className="h-4 w-4" />
-          </a>
-          <a
-            href={PROFILE.links.instagram}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Instagram"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-berry/40 bg-berry/12 text-berry transition-transform hover:-translate-y-0.5"
-          >
-            <FaInstagram className="h-4 w-4" />
-          </a>
-          <a
-            href={`mailto:${PROFILE.links.email}`}
-            aria-label="Email Parichay Gupta"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-mint/40 bg-mint/12 text-emerald-700 transition-transform hover:-translate-y-0.5 dark:text-mint"
-          >
-            <FiMail className="h-4 w-4" />
-          </a>
-          <Link
-            href="/explore"
-            className="ml-2 rounded-full border border-black/12 bg-paper px-3.5 py-1.5 font-mono text-xs font-semibold text-ink transition-colors hover:border-coral dark:border-white/15 dark:bg-obsidian-elevated dark:text-chalk dark:hover:border-sky"
-          >
-            Galaxy Wall
-          </Link>
-          <Link
-            href="/contact"
-            className="rounded-full bg-gradient-to-r from-coral via-berry to-accent px-4 py-1.5 font-mono text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
-          >
-            Say hi ↗
-          </Link>
         </div>
       </div>
     </footer>

@@ -78,30 +78,30 @@
   }
 }
 
-/* Colorful galaxy nebula canvas with cosmic coordinate grid */
+/* Colorful galaxy nebula canvas with cosmic coordinate grid (transparent base so fixed SpaceAmbience shines through) */
 .bg-notebook-grid {
-  background-color: #fbf7ff;
+  background-color: transparent;
   background-image:
     radial-gradient(ellipse 60% 42% at 15% 12%, rgba(255, 107, 74, 0.14), transparent 65%),
     radial-gradient(ellipse 55% 40% at 85% 18%, rgba(56, 189, 248, 0.16), transparent 62%),
     radial-gradient(ellipse 50% 42% at 52% 48%, rgba(236, 72, 153, 0.10), transparent 68%),
     radial-gradient(ellipse 55% 44% at 22% 82%, rgba(16, 185, 129, 0.12), transparent 65%),
     radial-gradient(ellipse 48% 38% at 82% 85%, rgba(251, 191, 36, 0.13), transparent 64%),
-    linear-gradient(to right, rgba(91, 75, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 72, 153, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(91, 75, 255, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 72, 153, 0.048) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
 
 .dark .bg-notebook-grid {
-  background-color: #090714;
+  background-color: transparent;
   background-image:
     radial-gradient(ellipse 62% 44% at 14% 12%, rgba(255, 107, 74, 0.18), transparent 65%),
     radial-gradient(ellipse 58% 42% at 86% 18%, rgba(56, 189, 248, 0.18), transparent 62%),
     radial-gradient(ellipse 54% 46% at 50% 48%, rgba(139, 124, 255, 0.16), transparent 68%),
     radial-gradient(ellipse 56% 42% at 20% 84%, rgba(16, 185, 129, 0.14), transparent 65%),
     radial-gradient(ellipse 50% 40% at 84% 84%, rgba(236, 72, 153, 0.16), transparent 64%),
-    linear-gradient(to right, rgba(139, 124, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(139, 124, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
 
@@ -599,4 +599,57 @@
 
 .quote-shooting-star {
   animation: quote-shooting-kf 7.5s ease-out infinite;
+}
+
+@keyframes nebula-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+}
+
+@keyframes nebula-drift-b {
+  0%,
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-4%, -3%, 0) scale(0.96);
+  }
+}
+
+.bg-nebula-a {
+  animation: nebula-drift-a 24s ease-in-out infinite;
+}
+
+.bg-nebula-b {
+  animation: nebula-drift-b 30s ease-in-out infinite;
+}
+
+@media (pointer: fine) {
+  .has-spacecraft-cursor,
+  .has-spacecraft-cursor * {
+    cursor: none !important;
+  }
+}
+
+@keyframes thruster-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.86);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scaleY(1.24);
+    opacity: 1;
+  }
+}
+
+.spacecraft-thruster {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: thruster-pulse 0.28s ease-in-out infinite;
 }
