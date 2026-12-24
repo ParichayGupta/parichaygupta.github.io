@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { FiArrowRight, FiX, FiLayers, FiAlertCircle } from 'react-icons/fi';
 import {
   PROFILE,
@@ -11,54 +11,18 @@ import {
   type ProjectItem,
 } from '@/data/profile';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
-import { PlanetEmblem } from '@/components/GalaxyEmblems';
+import { CosmicProjectCard } from '@/components/CosmicProjectCard';
+import type { KpiAccent, KpiCelestial } from '@/components/KpiCard';
 
 type ProjectFilter = 'All' | ProjectCategory;
 
 const FILTERS: ProjectFilter[] = ['All', 'Full Stack', 'Backend', 'Enterprise'];
 
-interface CardPalette {
-  ribbon: string;
-  badge: string;
-  btn: string;
-  from: string;
-  to: string;
-  ring: string;
-}
-
-const CARD_PALETTES: CardPalette[] = [
-  {
-    ribbon: 'from-coral via-berry to-accent',
-    badge: 'bg-coral/15 text-coral',
-    btn: 'text-coral dark:text-sunny',
-    from: '#ff6b4a',
-    to: '#ec4899',
-    ring: '#fbbf24',
-  },
-  {
-    ribbon: 'from-sky via-accent to-berry',
-    badge: 'bg-sky/15 text-sky-700 dark:text-sky',
-    btn: 'text-sky-700 dark:text-sky',
-    from: '#38bdf8',
-    to: '#5b4bff',
-    ring: '#10b981',
-  },
-  {
-    ribbon: 'from-sunny via-coral to-berry',
-    badge: 'bg-sunny/20 text-amber-800 dark:text-sunny',
-    btn: 'text-amber-700 dark:text-sunny',
-    from: '#fbbf24',
-    to: '#ff6b4a',
-    ring: '#38bdf8',
-  },
-  {
-    ribbon: 'from-mint via-sky to-accent',
-    badge: 'bg-mint/15 text-emerald-700 dark:text-mint',
-    btn: 'text-emerald-700 dark:text-mint',
-    from: '#10b981',
-    to: '#38bdf8',
-    ring: '#ec4899',
-  },
+const PROJECT_STYLES: ReadonlyArray<{ accent: KpiAccent; celestial: KpiCelestial }> = [
+  { accent: 'coral', celestial: 'planet' },
+  { accent: 'cyan', celestial: 'comet' },
+  { accent: 'amber', celestial: 'galaxy' },
+  { accent: 'emerald', celestial: 'satellite' },
 ];
 
 function ArchitectureFlow({ architecture }: { architecture: ProjectArchitecture | null }) {
@@ -114,95 +78,6 @@ function ArchitectureFlow({ architecture }: { architecture: ProjectArchitecture 
         ))}
       </div>
     </div>
-  );
-}
-
-interface TiltProjectCardProps {
-  project: ProjectItem;
-  index: number;
-  onOpen: (project: ProjectItem) => void;
-}
-
-function TiltProjectCard({ project, index, onOpen }: TiltProjectCardProps) {
-  const reduced = useReducedMotion();
-  const rawRx = useMotionValue(0);
-  const rawRy = useMotionValue(0);
-  const rotateX = useSpring(rawRx, { stiffness: 280, damping: 24 });
-  const rotateY = useSpring(rawRy, { stiffness: 280, damping: 24 });
-  const pal = CARD_PALETTES[index % CARD_PALETTES.length];
-
-  const handleMove = (e: PointerEvent<HTMLElement>) => {
-    if (reduced || !window.matchMedia('(pointer: fine)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rawRx.set(-py * 8);
-    rawRy.set(px * 8);
-  };
-
-  const handleLeave = () => {
-    rawRx.set(0);
-    rawRy.set(0);
-  };
-
-  return (
-    <motion.article
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-      style={reduced ? undefined : { rotateX, rotateY, transformPerspective: 900 }}
-      className="sticker-shadow flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-black/10 bg-white will-change-transform dark:border-white/12 dark:bg-obsidian-elevated"
-    >
-      <div className={`h-2.5 w-full bg-gradient-to-r ${pal.ribbon}`} />
-      <div className="flex flex-1 flex-col justify-between p-6">
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <PlanetEmblem
-                className="h-6 w-6 shrink-0"
-                from={pal.from}
-                to={pal.to}
-                ringColor={pal.ring}
-              />
-              <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${pal.badge}`}>
-                {project.category}
-              </span>
-            </div>
-            <span className="font-mono text-[11px] text-black/50 dark:text-white/50">
-              {project.subtitle}
-            </span>
-          </div>
-
-          <h2 className="mt-3 text-xl font-bold tracking-tight text-ink dark:text-chalk">
-            {project.title}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-black/65 dark:text-white/65">
-            {project.summary}
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {project.tech.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-black/8 bg-paper px-2.5 py-0.5 font-mono text-[11px] text-black/75 dark:border-white/12 dark:bg-obsidian dark:text-white/75"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex items-center justify-between border-t border-black/8 pt-4 dark:border-white/10">
-          <button
-            type="button"
-            onClick={() => onOpen(project)}
-            className={`inline-flex items-center gap-1.5 font-mono text-xs font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${pal.btn}`}
-          >
-            <FiLayers className="h-3.5 w-3.5" />
-            Inspect Problem → Solution → Impact
-          </button>
-        </div>
-      </div>
-    </motion.article>
   );
 }
 
@@ -269,10 +144,32 @@ export function ProjectsClient() {
           })}
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {filtered.map((project, idx) => (
-            <TiltProjectCard key={project.id} project={project} index={idx} onOpen={setSelected} />
-          ))}
+        <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2">
+          {filtered.map((project, idx) => {
+            const st = PROJECT_STYLES[idx % PROJECT_STYLES.length];
+            return (
+              <CosmicProjectCard
+                key={project.id}
+                title={project.title}
+                subtitle={project.subtitle}
+                badgeText={project.category}
+                summary={project.summary}
+                tech={project.tech}
+                accent={st.accent}
+                celestial={st.celestial}
+                footer={
+                  <button
+                    type="button"
+                    onClick={() => setSelected(project)}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-sky"
+                  >
+                    <FiLayers className="h-3.5 w-3.5" />
+                    Inspect Problem → Solution → Impact
+                  </button>
+                }
+              />
+            );
+          })}
         </div>
 
         <AnimatePresence>

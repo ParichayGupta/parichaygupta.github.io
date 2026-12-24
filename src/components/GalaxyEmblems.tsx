@@ -1,16 +1,16 @@
 'use client';
 
-import { useId } from 'react';
-
 interface EmblemProps {
   className?: string;
 }
+
+const safeId = (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, '');
 
 /**
  * Radiant Solar Star emblem — used for central active leadership & live solar core states.
  */
 export function SunEmblem({ className = 'h-7 w-7' }: EmblemProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = 'emblem';
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
       <defs>
@@ -51,7 +51,7 @@ export function PlanetEmblem({
   to = '#5b4bff',
   ringColor = '#fbbf24',
 }: PlanetEmblemProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = `${safeId(from)}-${safeId(to)}`;
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
       <defs>
@@ -87,7 +87,7 @@ export function PlanetEmblem({
  * (Ctrl+K Command Palette singularity) or lost beyond the event horizon (404).
  */
 export function BlackHoleEmblem({ className = 'h-8 w-8' }: EmblemProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = 'emblem';
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
       <defs>
@@ -123,7 +123,7 @@ export function BlackHoleEmblem({ className = 'h-8 w-8' }: EmblemProps) {
  * Nebula Star-Cloud emblem — represents cloud infrastructure, archives & origins.
  */
 export function NebulaEmblem({ className = 'h-7 w-7' }: EmblemProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = 'emblem';
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
       <defs>
@@ -150,7 +150,7 @@ export function StarEmblem({
   className = 'h-6 w-6',
   color = '#fbbf24',
 }: EmblemProps & { color?: string }) {
-  const uid = useId().replace(/:/g, '');
+  const uid = safeId(color);
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
       <defs>
