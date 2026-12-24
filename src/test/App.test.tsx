@@ -9,6 +9,9 @@ import { ExploreClient } from '@/components/pages/ExploreClient';
 import { MinimalClient } from '@/components/pages/MinimalClient';
 import { MinimalShell } from '@/components/MinimalShell';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { KpiCard } from '@/components/KpiCard';
+import { QuoteSection } from '@/components/QuoteSection';
+import { QUOTES } from '@/data/quotes';
 
 describe('Portfolio Next.js App', () => {
   beforeEach(() => {
@@ -229,5 +232,38 @@ describe('Portfolio Next.js App', () => {
       expect.objectContaining({ method: 'POST' })
     );
     vi.unstubAllGlobals();
+  });
+
+  it('renders shared KpiCard and non-repeating QuoteSection from 30 quotes', async () => {
+    expect(QUOTES).toHaveLength(30);
+    expect(new Set(QUOTES).size).toBe(30);
+
+    window.localStorage.setItem('pg_last_quote_idx', '0');
+
+    render(
+      <div>
+        <KpiCard
+          value={480}
+          suffix="+"
+          label="DSA Problems Solved"
+          detail="599-day streak on Scaler"
+          badge="03 · Streak Comet"
+          celestial="comet"
+          accent="rose"
+        />
+        <QuoteSection />
+      </div>
+    );
+
+    expect(screen.getByText(/DSA Problems Solved/i)).toBeInTheDocument();
+    expect(screen.getByText(/599-day streak on Scaler/i)).toBeInTheDocument();
+
+    await waitFor(() => {
+      const nextIdx = window.localStorage.getItem('pg_last_quote_idx');
+      expect(nextIdx).not.toBeNull();
+      expect(nextIdx).not.toBe('0');
+      const rendered = screen.getByTestId('home-cosmic-quote').textContent || '';
+      expect(rendered).toContain(QUOTES[Number(nextIdx)]);
+    });
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 export type StarTypeId =
   | 'emerald-pulsar'
@@ -110,7 +110,7 @@ function CachedCorona({
  * Emerald Pulsar: tiny green-white core, two opposite sweeping beams, rhythmic pulse rings.
  */
 export function renderEmeraldPulsar({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
   const beamStroke = isLight ? '#047857' : '#6ee7b7';
   const ringStroke = isLight ? '#059669' : '#34d399';
@@ -190,7 +190,7 @@ export function renderEmeraldPulsar({ theme, reduced, spriteUrl, sizePx }: StarR
  * Blue Giant: large sphere, white-hot center to deep blue, grainy surface, wide soft corona.
  */
 export function renderBlueGiant({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
 
   return (
@@ -251,7 +251,7 @@ export function renderBlueGiant({ theme, reduced, spriteUrl, sizePx }: StarRende
  * Nova: white flash core, ragged expanding gas shell, ejected streaks, periodic outburst.
  */
 export function renderNova({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
   const rim = isLight ? '#4a044e' : '#a21caf';
 
@@ -309,7 +309,7 @@ export function renderNova({ theme, reduced, spriteUrl, sizePx }: StarRenderProp
  * Solar Core: white-yellow center, churning orange plasma layers, looping flares.
  */
 export function renderSolarCore({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
   const limbRim = isLight ? '#7c2d12' : '#ea580c';
 
@@ -384,7 +384,7 @@ export function renderSolarCore({ theme, reduced, spriteUrl, sizePx }: StarRende
  * Red Supergiant: massive deep crimson-vermilion sphere with cool starspots & boiling convective cells.
  */
 export function renderRedSupergiant({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
   const edge = isLight ? '#450a0a' : '#7f1d1d';
 
@@ -439,7 +439,7 @@ export function renderRedSupergiant({ theme, reduced, spriteUrl, sizePx }: StarR
  * White Dwarf: compact high-density blue-white diamond core encircled by a glowing planetary nebula ring.
  */
 export function renderWhiteDwarf({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
   const rim = isLight ? '#0c4a6e' : '#0284c7';
 
@@ -499,7 +499,7 @@ export function renderWhiteDwarf({ theme, reduced, spriteUrl, sizePx }: StarRend
  * Binary Star: twin orbiting companion stars linked by a curved golden plasma stream.
  */
 export function renderBinaryStar({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
 
   return (
@@ -576,7 +576,7 @@ export function renderBinaryStar({ theme, reduced, spriteUrl, sizePx }: StarRend
  * Quasar: blazing gold-violet core surrounded by tilted accretion ring and polar jets.
  */
 export function renderQuasar({ theme, reduced, spriteUrl, sizePx }: StarRenderProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = theme;
   const isLight = theme === 'light';
   const jetColor = isLight ? '#6d28d9' : '#c4b5fd';
 

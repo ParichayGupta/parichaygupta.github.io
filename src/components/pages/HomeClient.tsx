@@ -1,101 +1,45 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   motion,
-  useInView,
   useReducedMotion,
-  animate,
 } from 'motion/react';
 import {
   FiArrowRight,
   FiArrowUpRight,
   FiCheck,
 } from 'react-icons/fi';
-import { PROFILE, type StatItem } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
 import { MagneticButton } from '@/components/MagneticButton';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { SkillConstellation } from '@/components/SkillConstellation';
 import { TextScatter } from '@/components/TextScatter';
+import { KpiCard, type KpiAccent, type KpiCelestial } from '@/components/KpiCard';
+import { CosmicProjectCard } from '@/components/CosmicProjectCard';
+import { QuoteSection } from '@/components/QuoteSection';
 import {
   SunEmblem,
   PlanetEmblem,
-  NebulaEmblem,
-  StarEmblem,
-  MagnetosphereEmblem,
 } from '@/components/GalaxyEmblems';
 
-interface StatTheme {
-  card: string;
-  num: string;
-  badge: string;
-  cosmicName: string;
-}
-
-const STAT_THEMES: StatTheme[] = [
-  {
-    card: 'border-sunny/45 bg-gradient-to-br from-sunny/18 via-white/95 to-coral/12 dark:from-sunny/18 dark:via-obsidian-elevated/95 dark:to-coral/12',
-    num: 'text-amber-600 dark:text-sunny',
-    badge: 'bg-sunny/25 text-amber-900 dark:text-sunny',
-    cosmicName: 'Solar Core',
-  },
-  {
-    card: 'border-sky/40 bg-gradient-to-br from-sky/16 via-white/95 to-accent/12 dark:from-sky/18 dark:via-obsidian-elevated/95 dark:to-accent/12',
-    num: 'text-sky-600 dark:text-sky',
-    badge: 'bg-sky/18 text-sky-800 dark:text-sky',
-    cosmicName: 'Supernova Scale',
-  },
-  {
-    card: 'border-berry/35 bg-gradient-to-br from-berry/15 via-white/95 to-sunny/12 dark:from-berry/18 dark:via-obsidian-elevated/95 dark:to-sunny/10',
-    num: 'text-berry',
-    badge: 'bg-berry/15 text-berry',
-    cosmicName: 'Pulsar Streak',
-  },
-  {
-    card: 'border-mint/40 bg-gradient-to-br from-mint/16 via-white/95 to-sky/12 dark:from-mint/18 dark:via-obsidian-elevated/95 dark:to-sky/10',
-    num: 'text-emerald-600 dark:text-mint',
-    badge: 'bg-mint/18 text-emerald-800 dark:text-mint',
-    cosmicName: 'Shield Sphere',
-  },
+const PROJECT_COSMIC_META: ReadonlyArray<{ accent: KpiAccent; celestial: KpiCelestial }> = [
+  { accent: 'coral', celestial: 'planet' },
+  { accent: 'cyan', celestial: 'comet' },
+  { accent: 'amber', celestial: 'galaxy' },
+  { accent: 'emerald', celestial: 'satellite' },
 ];
 
-const FEATURED_PLANETS = [
-  {
-    ribbon: 'from-coral via-berry to-accent',
-    from: '#ff6b4a',
-    to: '#ec4899',
-    ring: '#fbbf24',
-    world: 'Planet · Production Core',
-  },
-  {
-    ribbon: 'from-sky via-accent to-mint',
-    from: '#38bdf8',
-    to: '#5b4bff',
-    ring: '#10b981',
-    world: 'Exoplanet · High Scale',
-  },
-  {
-    ribbon: 'from-sunny via-coral to-berry',
-    from: '#fbbf24',
-    to: '#ff6b4a',
-    ring: '#38bdf8',
-    world: 'Orbit · Full Stack',
-  },
-] as const;
-
-function renderStatEmblem(statId: string) {
-  switch (statId) {
-    case 'exp':
-      return <SunEmblem className="h-7 w-7" />;
-    case 'dau':
-      return <PlanetEmblem className="h-7 w-7" from="#38bdf8" to="#5b4bff" ringColor="#ff6b4a" />;
-    case 'dsa':
-      return <StarEmblem className="h-6 w-6" color="#ec4899" />;
-    default:
-      return <MagnetosphereEmblem className="h-7 w-7" />;
-  }
-}
+const STAT_META: Record<
+  string,
+  { badge: string; celestial: KpiCelestial; accent: KpiAccent }
+> = {
+  exp: { badge: '01 · Trajectory', celestial: 'rocket', accent: 'amber' },
+  dau: { badge: '02 · Orbital Scale', celestial: 'satellite', accent: 'cyan' },
+  dsa: { badge: '03 · Streak Comet', celestial: 'comet', accent: 'rose' },
+  coverage: { badge: '04 · Orbit Shield', celestial: 'planet', accent: 'emerald' },
+};
 
 function TypewriterRoles({ roles }: { roles: string[] }) {
   const reduced = useReducedMotion();
@@ -137,53 +81,6 @@ function TypewriterRoles({ roles }: { roles: string[] }) {
         />
       )}
     </span>
-  );
-}
-
-function CountUpStat({ stat, index }: { stat: StatItem; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(
-    reduced ? stat.value.toFixed(stat.decimals) : (0).toFixed(stat.decimals)
-  );
-  const theme = STAT_THEMES[index % STAT_THEMES.length];
-
-  useEffect(() => {
-    if (!inView || reduced) {
-      if (reduced) setDisplay(stat.value.toFixed(stat.decimals));
-      return;
-    }
-    const controls = animate(0, stat.value, {
-      duration: 1.15,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latest) => setDisplay(latest.toFixed(stat.decimals)),
-    });
-    return () => controls.stop();
-  }, [inView, reduced, stat.value, stat.decimals]);
-
-  return (
-    <div
-      ref={ref}
-      className={`sticker-shadow rounded-3xl border p-5 backdrop-blur-xs transition-transform hover:-translate-y-1 ${theme.card}`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${theme.badge}`}>
-          0{index + 1} · {theme.cosmicName}
-        </span>
-        {renderStatEmblem(stat.id)}
-      </div>
-      <div className={`mt-2 font-serif text-4xl tracking-tight sm:text-5xl ${theme.num}`}>
-        {display}
-        <span>{stat.suffix}</span>
-      </div>
-      <div className="mt-2 text-sm font-bold text-ink dark:text-chalk">
-        {stat.label}
-      </div>
-      <div className="mt-0.5 font-mono text-xs text-black/60 dark:text-white/60">
-        {stat.detail}
-      </div>
-    </div>
   );
 }
 
@@ -279,10 +176,27 @@ export function HomeClient() {
       {/* Cosmic Telemetry Stats */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <ScrollReveal>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PROFILE.stats.map((stat, idx) => (
-              <CountUpStat key={stat.id} stat={stat} index={idx} />
-            ))}
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PROFILE.stats.map((stat, idx) => {
+              const meta = STAT_META[stat.id] ?? {
+                badge: `0${idx + 1} · Metric`,
+                celestial: 'planet' as KpiCelestial,
+                accent: 'cyan' as KpiAccent,
+              };
+              return (
+                <KpiCard
+                  key={stat.id}
+                  value={stat.value}
+                  decimals={stat.decimals}
+                  suffix={stat.suffix}
+                  label={stat.label}
+                  detail={stat.detail}
+                  badge={meta.badge}
+                  celestial={meta.celestial}
+                  accent={meta.accent}
+                />
+              );
+            })}
           </div>
         </ScrollReveal>
       </section>
@@ -309,51 +223,30 @@ export function HomeClient() {
           </div>
         </ScrollReveal>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid items-stretch gap-5 md:grid-cols-3">
           {featuredProjects.map((project, idx) => {
-            const planet = FEATURED_PLANETS[idx % FEATURED_PLANETS.length];
+            const meta = PROJECT_COSMIC_META[idx % PROJECT_COSMIC_META.length];
             return (
-              <ScrollReveal key={project.id} delay={idx * 0.06}>
-                <Link
-                  href={`/projects?open=${project.id}`}
-                  className="sticker-shadow group flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-black/10 bg-white/95 backdrop-blur-xs transition-all hover:-translate-y-1.5 dark:border-white/12 dark:bg-obsidian-elevated/95"
-                >
-                  <div className={`h-2 w-full bg-gradient-to-r ${planet.ribbon}`} />
-                  <div className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <PlanetEmblem
-                            className="h-6 w-6 shrink-0 transition-transform duration-200 group-hover:scale-110"
-                            from={planet.from}
-                            to={planet.to}
-                            ringColor={planet.ring}
-                          />
-                          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-coral dark:text-sunny">
-                            {project.subtitle}
-                          </span>
-                        </div>
-                        <FiArrowUpRight className="h-4 w-4 text-black/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent dark:text-white/40 dark:group-hover:text-sky" />
-                      </div>
-                      <h3 className="mt-2 text-lg font-bold tracking-tight text-ink dark:text-chalk">
-                        {project.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-black/65 dark:text-white/65">
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {project.tech.slice(0, 4).map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-full border border-black/10 bg-paper px-2.5 py-0.5 font-mono text-[11px] text-black/75 dark:border-white/12 dark:bg-obsidian dark:text-white/75"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+              <ScrollReveal key={project.id} delay={idx * 0.06} className="h-full">
+                <Link href={`/projects?open=${project.id}`} className="block h-full">
+                  <CosmicProjectCard
+                    title={project.title}
+                    subtitle={project.category}
+                    badgeText={project.subtitle}
+                    summary={project.summary}
+                    tech={project.tech.slice(0, 4)}
+                    accent={meta.accent}
+                    celestial={meta.celestial}
+                    headerRight={
+                      <FiArrowUpRight className="h-4 w-4 text-black/45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent dark:text-white/50 dark:group-hover:text-sky" />
+                    }
+                    footer={
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink/80 group-hover:text-accent dark:text-slate-200 dark:group-hover:text-sky">
+                        Explore case study &amp; architecture
+                        <FiArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    }
+                  />
                 </Link>
               </ScrollReveal>
             );
@@ -371,47 +264,27 @@ export function HomeClient() {
           </div>
 
           <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Pulsar DSA Streak Card */}
-            <motion.div
-              animate={isPlayful ? { rotate: 1 } : { rotate: 0 }}
-              whileHover={reduced ? undefined : { rotate: 0, y: -3 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="sticker-shadow flex flex-col justify-between rounded-2xl border border-sky/40 bg-gradient-to-br from-white via-white to-sky/15 p-5 dark:border-sky/35 dark:from-obsidian-elevated dark:via-obsidian-elevated dark:to-sky/10"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-block rounded-full bg-sky/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky">
-                  Pulsar · DSA Orbit
-                </span>
-                <StarEmblem className="h-5 w-5" color="#38bdf8" />
-              </div>
-              <div className="mt-3 font-script text-3xl font-bold text-ink dark:text-chalk">
-                480+ Solved
-              </div>
-              <p className="mt-1 font-mono text-[11px] text-black/60 dark:text-white/65">
-                599-day streak on Scaler
-              </p>
-            </motion.div>
+            {/* Orbiting Moon DSA Streak Card */}
+            <KpiCard
+              value={480}
+              suffix="+"
+              label="DSA Problems Solved"
+              detail="599-day streak on Scaler"
+              badge="Lunar · DSA Orbit"
+              celestial="moon"
+              accent="indigo"
+            />
 
-            {/* Nebula Core Scale Card */}
-            <motion.div
-              animate={isPlayful ? { rotate: -1 } : { rotate: 0 }}
-              whileHover={reduced ? undefined : { rotate: 0, y: -3 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="sticker-shadow flex flex-col justify-between rounded-2xl border border-mint/40 bg-gradient-to-br from-emerald-50 via-white to-mint/15 p-5 dark:border-mint/35 dark:from-emerald-950/45 dark:via-obsidian-elevated dark:to-mint/10"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-block rounded-full bg-mint/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-800 dark:text-mint">
-                  Nebula · Core Scale
-                </span>
-                <NebulaEmblem className="h-6 w-6" />
-              </div>
-              <div className="mt-3 font-script text-3xl font-bold text-ink dark:text-chalk">
-                100k+ DAU
-              </div>
-              <p className="mt-1 font-mono text-[11px] text-black/65 dark:text-white/70">
-                Kafka 0-loss · Sub-200ms
-              </p>
-            </motion.div>
+            {/* Spiral Galaxy Core Scale Card */}
+            <KpiCard
+              value={100}
+              suffix="k+"
+              label="Daily Active Users"
+              detail="Kafka 0-loss · Sub-200ms"
+              badge="Galaxy · Core Scale"
+              celestial="galaxy"
+              accent="coral"
+            />
 
             {/* Selected Works Exoplanet Portal */}
             <motion.div
@@ -480,6 +353,9 @@ export function HomeClient() {
           </div>
         </ScrollReveal>
       </section>
+
+      {/* Random Inspirational Code & Space Quote */}
+      <QuoteSection />
     </div>
   );
 }
