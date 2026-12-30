@@ -20,35 +20,34 @@ export function NotFoundClient() {
 
   return (
     <div className="bg-notebook-grid">
-      <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+      <div className="mx-auto flex min-h-[70vh] max-w-[1100px] flex-col items-center justify-center px-4 py-14 text-center sm:px-6 sm:py-24">
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="sticker-shadow w-full overflow-hidden rounded-3xl border border-black/12 bg-white dark:border-white/15 dark:bg-obsidian-elevated"
+          className="space-text-scrim w-full max-w-xl p-6 sm:p-10"
         >
-          <div className="h-2.5 w-full bg-gradient-to-r from-coral via-berry via-accent to-sky" />
-          <div className="p-6 sm:p-10">
+          <div>
             <div className="mx-auto mb-4 flex justify-center">
               <BlackHoleEmblem className={`h-16 w-16 ${reduced ? '' : 'animate-cosmic-orbit'}`} />
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-coral/35 bg-coral/10 px-3 py-1 font-mono text-xs font-semibold text-coral">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-coral dark:text-sunny">
               <FiTerminal className="h-3.5 w-3.5" />
               HTTP 404 · EventHorizon · RouteNotFoundException
             </div>
 
-            <h1 className="mt-4 font-script text-7xl font-bold tracking-tight text-ink sm:text-8xl dark:text-chalk">
+            <h1 className="mt-4 font-serif text-7xl font-bold tracking-tight text-ink sm:text-8xl dark:text-chalk">
               <span className="bg-gradient-to-r from-coral via-berry to-sky bg-clip-text text-transparent">
                 404
               </span>
             </h1>
 
-            <p className="mt-3 font-mono text-xs text-black/60 sm:text-sm dark:text-white/60">
+            <p className="mt-3 font-mono text-xs text-black/65 sm:text-sm dark:text-white/65">
               Pulled into a black hole — no route mapped for{' '}
               <code className="text-coral dark:text-sunny">{displayPath}</code>
             </p>
 
-            <div className="mx-auto mt-6 max-w-md rounded-2xl border border-sunny/40 bg-sunny/12 p-4 text-left font-mono text-xs text-black/80 dark:text-white/80">
+            <div className="mx-auto mt-6 max-w-md border-l-2 border-sunny/60 py-1 pl-4 text-left font-mono text-xs text-black/80 dark:text-white/80">
               <div>at PortfolioDispatcher.resolve({displayPath})</div>
               <div className="text-coral dark:text-sunny">
                 Caused by: CoffeeCupEmptyException (retry count: {pings})
@@ -61,9 +60,8 @@ export function NotFoundClient() {
                 href="/"
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm"
               >
-                <FiHome className="h-4 w-4" aria-hidden="true" />
-                <span>Home</span>
-                <span className="font-mono text-[10.5px] opacity-80">· Solar Launchpad</span>
+                <FiHome className="h-4 w-4" />
+                Home
               </MagneticButton>
               <button
                 type="button"

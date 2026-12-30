@@ -13,6 +13,14 @@ const rawBasePath =
       : '';
 const basePath = rawBasePath && rawBasePath !== '/' ? rawBasePath.replace(/\/$/, '') : '';
 
+const resolvedApiUrl = (
+  process.env.VITE_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  ''
+)
+  .trim()
+  .replace(/\/$/, '');
+
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   output: isStaticExport ? 'export' : undefined,
@@ -21,6 +29,8 @@ const nextConfig = {
   assetPrefix: basePath ? `${basePath}/` : undefined,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
+    VITE_API_URL: resolvedApiUrl,
+    NEXT_PUBLIC_API_URL: resolvedApiUrl,
   },
   images: {
     unoptimized: true,

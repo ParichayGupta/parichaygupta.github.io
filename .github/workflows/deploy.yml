@@ -35,7 +35,8 @@ jobs:
 
       - name: Build static site for GitHub Pages
         env:
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || vars.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_API_URL: ${{ vars.VITE_API_URL || vars.NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
         run: npm run build
 

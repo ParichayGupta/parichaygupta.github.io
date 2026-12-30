@@ -26,7 +26,7 @@ export function RecruiterView() {
   const { setRecruiterMode } = useTheme();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <main className="mx-auto max-w-5xl px-4 pt-10 pb-28 sm:px-6 sm:pt-12 sm:pb-32">
       <div className="sticker-shadow overflow-hidden rounded-3xl border border-black/12 bg-white dark:border-white/12 dark:bg-obsidian-elevated">
         <div className="h-2.5 w-full bg-gradient-to-r from-coral via-sunny via-mint to-accent" />
         <div className="p-6 sm:p-8">

@@ -7,7 +7,7 @@ const ORBIT_ENTERED_KEY = 'pg_orbit_entered';
 
 /**
  * Displays the "Entering next orbit..." splash on first visit only;
- * subsequent route transitions stay crisp with no repeated loading screen.
+ * subsequent navigations skip immediately.
  */
 export function FirstVisitOrbitLoader() {
   const [showSplash, setShowSplash] = useState(false);

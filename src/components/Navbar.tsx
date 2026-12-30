@@ -30,9 +30,9 @@ interface NavbarProps {
 
 /**
  * Flight Path Navigation Chrome:
- * - Minimal Top Corners: name + Minimal switch icon (left); Recruiter mode, Command Palette, Theme toggle (right).
+ * - Minimal Top Corners: animated wordmark + Minimal switch icon (left); Command Palette + Theme toggle (right).
  * - Orbit Dock: floating bottom bar on desktop & mobile (fits >=360px) with 6 ringed planets,
- *   always-visible canonical labels, and a small rocket flying to the clicked planet (<400ms).
+ *   always-visible labels, and a small rocket flying to the clicked planet (<400ms).
  */
 export function Navbar({
   onOpenCommandPalette,
@@ -98,17 +98,18 @@ export function Navbar({
 
   return (
     <>
-      {/* Minimal Open-Sky Top Bar: Name + Minimal Icon (Left); Recruiter + Palette + Theme (Right) */}
-      <header className="pointer-events-none sticky top-2.5 z-40 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 px-2.5 sm:top-4 sm:px-6">
-        {/* Top-Left: Name + Minimal Icon */}
+      <header className="pointer-events-none sticky top-2.5 z-40 mx-auto flex w-full max-w-[1100px] items-center justify-between gap-2 px-4 sm:top-4 sm:px-6">
+        {/* Top-Left: Animated Name + Minimal Icon */}
         <div className="pointer-events-auto relative rounded-full bg-gradient-to-r from-coral/40 via-accent/35 to-sky/40 p-[1px] shadow-[0_8px_24px_-10px_rgba(91,75,255,0.22)] dark:from-sunny/35 dark:via-berry/35 dark:to-sky/40 dark:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.75)]">
           <div className="flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1.5 sm:gap-2 sm:px-3 dark:bg-[#0c0a1d]/90">
             <Link
               href="/"
-              onClick={() => setRecruiterMode(false)}
+              onClick={() => {
+                setPendingTarget('/');
+                setRecruiterMode(false);
+              }}
               className="group relative inline-flex items-center px-2 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              {/* Orbital ring swoop, tiny planetoid & twinkling star sparkles around wordmark */}
               <svg
                 viewBox="0 0 184 42"
                 fill="none"
@@ -122,7 +123,6 @@ export function Navbar({
                     <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.75" />
                   </linearGradient>
                 </defs>
-                {/* Angled galaxy orbit trace */}
                 <ellipse
                   cx="92"
                   cy="21"
@@ -133,7 +133,6 @@ export function Navbar({
                   strokeWidth="1.2"
                   strokeDasharray="4 3"
                 />
-                {/* Orbiting mini exoplanet at top-right */}
                 <circle cx="169" cy="11" r="2.8" fill="#38bdf8" />
                 <ellipse
                   cx="169"
@@ -144,11 +143,9 @@ export function Navbar({
                   stroke="#fbbf24"
                   strokeWidth="1"
                 />
-                {/* Tiny golden crescent dot bottom-left */}
                 <circle cx="12" cy="29" r="2" fill="#ff6b4a" fillOpacity="0.85" />
               </svg>
 
-              {/* 4-point pulsar star accents */}
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute -top-0.5 left-0 text-[10px] leading-none text-amber-500 dark:text-sunny ${
@@ -243,20 +240,21 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Top-Right: Recruiter Mode, Command Palette, Theme Toggle */}
+        {/* Top-Right: Recruiter Mode, Command Palette & Theme Toggle */}
         <div className="pointer-events-auto relative rounded-full bg-gradient-to-r from-accent/35 via-berry/35 to-sunny/40 p-[1px] shadow-[0_8px_24px_-10px_rgba(91,75,255,0.22)] dark:from-sky/35 dark:via-accent/35 dark:to-sunny/40 dark:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.75)]">
           <div className="flex items-center gap-1 rounded-full bg-white/90 px-1.5 py-1.5 sm:gap-1.5 sm:px-2 dark:bg-[#0c0a1d]/90">
             <button
               type="button"
               onClick={toggleRecruiterMode}
               aria-pressed={recruiterMode}
-              className={`inline-flex h-6 items-center gap-1 rounded-full border px-2 font-mono text-[10.5px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-7 sm:gap-1.5 sm:px-3 sm:text-[11px] ${
+              title="Toggle Recruiter Mode (Static Summary)"
+              className={`inline-flex h-6 items-center gap-1 rounded-full border px-2 font-mono text-[10px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-7 sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
                 recruiterMode
                   ? 'border-transparent bg-gradient-to-r from-coral via-berry to-accent text-white shadow-sm'
                   : 'border-black/10 bg-white/95 text-ink hover:border-coral/60 dark:border-white/15 dark:bg-white/10 dark:text-chalk'
               }`}
             >
-              <FiBriefcase className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <FiBriefcase className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Recruiter Mode</span>
               <span className="sm:hidden">Recruiter</span>
             </button>
@@ -312,7 +310,7 @@ export function Navbar({
                       <div className="relative overflow-hidden rounded-[14.5px] bg-white px-3 py-2.5 text-ink dark:bg-[#13102b] dark:text-chalk">
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-coral dark:text-sunny">
-                            Universe Theme
+                            Theme
                           </span>
                           <button
                             type="button"
@@ -324,7 +322,7 @@ export function Navbar({
                           </button>
                         </div>
                         <p className="mt-1 text-[11px] leading-snug text-black/75 dark:text-slate-200/90">
-                          Switch Dark Space or Light Nebula anytime to match the universe mood.
+                          Switch light or dark theme anytime.
                         </p>
                         {!reduced && (
                           <div className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
@@ -347,7 +345,6 @@ export function Navbar({
         className="fixed bottom-2.5 left-1/2 z-40 w-[calc(100vw-12px)] max-w-[356px] -translate-x-1/2 sm:bottom-4 sm:w-auto sm:max-w-[calc(100vw-32px)]"
       >
         <div className="relative rounded-[24px] bg-gradient-to-r from-coral/55 via-accent/55 to-sky/55 p-[1.5px] shadow-[0_14px_38px_-10px_rgba(91,75,255,0.34)] dark:from-sunny/45 dark:via-berry/45 dark:to-sky/50 dark:shadow-[0_18px_42px_-10px_rgba(0,0,0,0.82)]">
-          {/* Subtle Top Horizon Sheen */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/85 to-transparent dark:via-white/45"
@@ -367,8 +364,8 @@ export function Navbar({
                   key={stop.id}
                   href={stop.to}
                   onClick={() => {
-                    setRecruiterMode(false);
                     setPendingTarget(stop.to);
+                    setRecruiterMode(false);
                   }}
                   aria-current={isCurrentRoute ? 'page' : undefined}
                   className={`group relative flex flex-col items-center justify-center rounded-2xl px-0.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 sm:min-w-[74px] sm:px-2.5 sm:py-1.5 dark:focus-visible:ring-offset-[#0d0a1f] ${
@@ -377,7 +374,6 @@ export function Navbar({
                       : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
                   }`}
                 >
-                  {/* Planet Icon + Flying Rocket Container */}
                   <span className="relative flex h-6 w-6 items-center justify-center sm:h-7 sm:w-7">
                     <FlightPlanet
                       stop={stop}
@@ -389,7 +385,6 @@ export function Navbar({
                       }`}
                     />
 
-                    {/* Small Rocket perched on current planet and flying smoothly (<400ms) on transition */}
                     {isRocketHere && (
                       <motion.span
                         layoutId="orbit-dock-rocket"
@@ -406,7 +401,6 @@ export function Navbar({
                     )}
                   </span>
 
-                  {/* Always-Visible Canonical Single-Word Page Name */}
                   <span
                     className={`mt-0.5 max-w-full truncate font-sans text-[9.5px] leading-tight font-semibold tracking-tight sm:font-mono sm:text-[10.5px] ${
                       isCurrentRoute

@@ -48,12 +48,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const actions = useMemo<CommandAction[]>(
     () => [
-      { id: 'nav-home', group: 'Navigate', label: 'Home', subtitle: 'Solar Launchpad', icon: FiHome, run: () => router.push('/') },
+      { id: 'nav-home', group: 'Navigate', label: 'Home', subtitle: 'Overview', icon: FiHome, run: () => router.push('/') },
       { id: 'nav-skills', group: 'Navigate', label: 'Skills', subtitle: 'Periodic Table', icon: FiCpu, run: () => router.push('/skills') },
-      { id: 'nav-exp', group: 'Navigate', label: 'Experience', subtitle: 'Orbit Log', icon: FiTerminal, run: () => router.push('/experience') },
+      { id: 'nav-exp', group: 'Navigate', label: 'Experience', subtitle: 'Commit History', icon: FiTerminal, run: () => router.push('/experience') },
       { id: 'nav-proj', group: 'Navigate', label: 'Projects', subtitle: 'Case Studies', icon: FiLayers, run: () => router.push('/projects') },
-      { id: 'nav-about', group: 'Navigate', label: 'About', subtitle: 'Story Chapters', icon: FiUser, run: () => router.push('/about') },
-      { id: 'nav-contact', group: 'Navigate', label: 'Contact', subtitle: 'Subspace Relay', icon: FiMail, run: () => router.push('/contact') },
+      { id: 'nav-about', group: 'Navigate', label: 'About', subtitle: 'Background', icon: FiUser, run: () => router.push('/about') },
+      { id: 'nav-contact', group: 'Navigate', label: 'Contact', subtitle: 'Get in Touch', icon: FiMail, run: () => router.push('/contact') },
       { id: 'nav-explore', group: 'Navigate', label: 'Galaxy Wall', subtitle: 'Typographic Navigator', icon: FiCompass, run: () => router.push('/explore') },
       {
         id: 'act-theme',
@@ -189,7 +189,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search galaxy routes, skills, or actions..."
+                placeholder="Search pages, links, or actions..."
                 className="w-full bg-transparent text-sm text-ink placeholder:text-black/40 focus:outline-none dark:text-chalk dark:placeholder:text-white/40"
               />
               <kbd className="rounded border border-black/12 px-1.5 py-0.5 font-mono text-[10px] text-black/55 dark:border-white/15 dark:text-white/55">
@@ -212,7 +212,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       type="button"
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={(e) => {
-                        if (item.group === 'Navigate') setRecruiterMode(false);
                         item.run(e);
                         if (!item.keepOpen) onClose();
                       }}

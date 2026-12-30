@@ -65,7 +65,7 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
 
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      if (paletteOpen || recruiterMode || showBoot) return;
+      if (paletteOpen || showBoot || recruiterMode) return;
 
       const target = e.target as HTMLElement | null;
       if (target) {
@@ -95,11 +95,11 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pathname, router, paletteOpen, recruiterMode, showBoot]);
+  }, [pathname, router, paletteOpen, showBoot, recruiterMode]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col bg-[#fbf7ff] dark:bg-[#090714]">
+      <div className="relative flex min-h-screen flex-col bg-[#fff9f5] dark:bg-[#090714]">
         <AnimatePresence>
           {showBoot && !recruiterMode && <SpaceBootSplash onDone={finishBoot} />}
         </AnimatePresence>
@@ -119,11 +119,8 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
             <RecruiterView />
           </div>
         ) : (
-          <main className="relative z-10 flex-1">
-            <div
-              key={pathname}
-              className={reduced ? '' : 'animate-page-enter'}
-            >
+          <main className="relative flex-1">
+            <div key={pathname} className={reduced ? '' : 'animate-page-enter'}>
               {children}
             </div>
           </main>

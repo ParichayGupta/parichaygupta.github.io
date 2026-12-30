@@ -13,24 +13,21 @@ interface TrajectoryRailProps {
 }
 
 /**
- * Right-side starlight Trajectory Rail for long desktop pages:
- * - Thin orbital track with one clickable star per section
- * - Hover/focus shows section label
- * - Smooth glowing marker follows scroll progress (hidden on short viewports & < md mobile)
+ * Thin right-side Trajectory Rail rendered strictly on long desktop pages (>1.3x viewport height):
+ * one star per section, label on hover/focus, glowing marker follows scroll, click to jump.
  */
 export function TrajectoryRail({ sections }: TrajectoryRailProps) {
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const markerTop = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
-  const [isLongPage, setIsLongPage] = useState(true);
+  const [isLongPage, setIsLongPage] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const checkHeight = () => {
-      const scrollable = document.documentElement.scrollHeight > window.innerHeight * 1.15;
-      setIsLongPage(scrollable);
+      setIsLongPage(document.documentElement.scrollHeight > window.innerHeight * 1.3);
     };
     checkHeight();
 
@@ -85,14 +82,15 @@ export function TrajectoryRail({ sections }: TrajectoryRailProps) {
       aria-label="Page section trajectory rail"
       className="fixed top-1/2 right-3.5 z-30 hidden -translate-y-1/2 md:flex"
     >
-      <div className="relative flex flex-col items-center justify-between py-1" style={{ height: `${Math.max(150, sections.length * 36)}px` }}>
-        {/* Vertical starlight track */}
+      <div
+        className="relative flex flex-col items-center justify-between py-1"
+        style={{ height: `${Math.max(150, sections.length * 36)}px` }}
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-2 bottom-2 left-1/2 w-[1.5px] -translate-x-1/2 rounded-full bg-black/12 dark:bg-white/15"
         />
 
-        {/* Scroll-synced glowing marker */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-2 bottom-2 left-1/2 -translate-x-1/2"
@@ -103,7 +101,6 @@ export function TrajectoryRail({ sections }: TrajectoryRailProps) {
           />
         </div>
 
-        {/* One clickable star per section */}
         {sections.map((section) => {
           const isActive = activeId === section.id;
           return (
@@ -128,7 +125,6 @@ export function TrajectoryRail({ sections }: TrajectoryRailProps) {
                 <path d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z" />
               </svg>
 
-              {/* Section label shown on hover or keyboard focus */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 right-[calc(100%+10px)] -translate-y-1/2 translate-x-1 rounded-full border border-black/10 bg-white/95 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold whitespace-nowrap text-ink opacity-0 shadow-xs transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 dark:border-white/15 dark:bg-[#13102b]/95 dark:text-chalk"

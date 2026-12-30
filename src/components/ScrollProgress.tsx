@@ -1,8 +1,10 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
 
 export function ScrollProgress() {
+  const pathname = usePathname();
   const { scrollYProgress } = useScroll();
   const reduced = useReducedMotion();
   const scaleX = useSpring(scrollYProgress, {
@@ -11,7 +13,8 @@ export function ScrollProgress() {
     restDelta: 0.001,
   });
 
-  if (reduced) return null;
+  // On Home, the Story Mode rocket is the sole progress marker
+  if (reduced || pathname === '/') return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] md:hidden">

@@ -9,7 +9,7 @@
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-script: "Caveat", cursive;
-  --font-quote: "Uncial Antiqua", serif;
+  --font-quote: "Cormorant Garamond", Georgia, serif;
 
   --color-paper: #fffaf5;
   --color-paper-elevated: #ffffff;
@@ -79,31 +79,44 @@
   }
 }
 
-/* Colorful galaxy nebula canvas with cosmic coordinate grid (transparent base so fixed SpaceAmbience shines through) */
+/* Shared single-universe atmosphere: soft dawn nebula in light mode, deep space in dark mode */
 .bg-notebook-grid {
   background-color: transparent;
   background-image:
-    radial-gradient(ellipse 60% 42% at 15% 12%, rgba(255, 107, 74, 0.14), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 85% 18%, rgba(56, 189, 248, 0.16), transparent 62%),
-    radial-gradient(ellipse 50% 42% at 52% 48%, rgba(236, 72, 153, 0.10), transparent 68%),
-    radial-gradient(ellipse 55% 44% at 22% 82%, rgba(16, 185, 129, 0.12), transparent 65%),
-    radial-gradient(ellipse 48% 38% at 82% 85%, rgba(251, 191, 36, 0.13), transparent 64%),
-    linear-gradient(to right, rgba(91, 75, 255, 0.048) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 72, 153, 0.048) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(ellipse 64% 44% at 14% 10%, rgba(255, 138, 92, 0.16), transparent 68%),
+    radial-gradient(ellipse 58% 42% at 86% 18%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(ellipse 56% 44% at 50% 48%, rgba(236, 72, 153, 0.08), transparent 70%),
+    radial-gradient(ellipse 56% 44% at 22% 84%, rgba(16, 185, 129, 0.10), transparent 66%),
+    radial-gradient(ellipse 52% 40% at 82% 86%, rgba(251, 191, 36, 0.14), transparent 66%);
 }
 
 .dark .bg-notebook-grid {
   background-color: transparent;
   background-image:
-    radial-gradient(ellipse 62% 44% at 14% 12%, rgba(255, 107, 74, 0.18), transparent 65%),
-    radial-gradient(ellipse 58% 42% at 86% 18%, rgba(56, 189, 248, 0.18), transparent 62%),
-    radial-gradient(ellipse 54% 46% at 50% 48%, rgba(139, 124, 255, 0.16), transparent 68%),
-    radial-gradient(ellipse 56% 42% at 20% 84%, rgba(16, 185, 129, 0.14), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 84% 84%, rgba(236, 72, 153, 0.16), transparent 64%),
-    linear-gradient(to right, rgba(139, 124, 255, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(ellipse 62% 44% at 14% 12%, rgba(255, 107, 74, 0.14), transparent 66%),
+    radial-gradient(ellipse 58% 42% at 86% 18%, rgba(56, 189, 248, 0.16), transparent 64%),
+    radial-gradient(ellipse 56% 46% at 50% 48%, rgba(139, 124, 255, 0.14), transparent 70%),
+    radial-gradient(ellipse 56% 42% at 20% 84%, rgba(16, 185, 129, 0.11), transparent 66%),
+    radial-gradient(ellipse 50% 40% at 84% 84%, rgba(236, 72, 153, 0.13), transparent 66%);
+}
+
+/* Soft feathered fade behind floating typography (closest-side hits 0% opacity before bounds, zero box edge) */
+.space-text-scrim {
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    rgba(255, 249, 245, 0.58) 0%,
+    rgba(255, 249, 245, 0.24) 58%,
+    transparent 100%
+  );
+}
+
+.dark .space-text-scrim {
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    rgba(9, 7, 20, 0.58) 0%,
+    rgba(9, 7, 20, 0.24) 58%,
+    transparent 100%
+  );
 }
 
 .sticker-shadow {

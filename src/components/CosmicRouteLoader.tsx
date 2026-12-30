@@ -11,9 +11,6 @@ const WARP_STREAKS = [
   { top: 3, width: '28%', color: '#10b981', delay: '0.02s' },
 ] as const;
 
-/**
- * Lightweight <320ms starlight streak pulse on route changes without blocking or sector-banner clutter.
- */
 export function CosmicRouteLoader() {
   const pathname = usePathname();
   const reduced = useReducedMotion();

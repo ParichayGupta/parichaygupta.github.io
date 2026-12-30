@@ -2,13 +2,6 @@
 
 import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import type { IconType } from 'react-icons';
-import {
-  FaLinkedinIn,
-  FaGithub,
-  FaInstagram,
-  FaFacebookF,
-} from 'react-icons/fa6';
 import {
   FiMail,
   FiCopy,
@@ -17,56 +10,58 @@ import {
   FiAlertCircle,
   FiRefreshCw,
 } from 'react-icons/fi';
+import { FaLinkedinIn, FaGithub, FaInstagram } from 'react-icons/fa6';
 import { PROFILE } from '@/data/profile';
-import { MagneticButton } from '@/components/MagneticButton';
-import { CosmicBarLoader } from '@/components/SpaceWarpBars';
-import { NextStopCard } from '@/components/NextStopCard';
-import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
-import { SunEmblem, PlanetEmblem } from '@/components/GalaxyEmblems';
-
-const CONTACT_TRAJECTORY: readonly TrajectorySection[] = [
-  { id: 'contact-overview', label: 'Overview' },
-  { id: 'contact-channels', label: 'Channels' },
-  { id: 'contact-form', label: 'Message' },
-  { id: 'next-stop', label: 'Next Stop' },
-];
 import {
-  API_BASE,
-  postContactMessage,
+  getContactApiBase,
   validateContactForm,
+  postContactMessage,
   type ContactFieldErrors,
   type ContactPayload,
 } from '@/lib/contact';
 
-type ContactFormState = Required<ContactPayload>;
-
 type SubmitStatus = 'idle' | 'submitting' | 'folding' | 'sent' | 'error';
+import { MagneticButton } from '@/components/MagneticButton';
+import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { NextStopCard } from '@/components/NextStopCard';
 
-interface SocialCard {
-  id: string;
-  label: string;
-  handle: string;
-  href: string | null;
-  icon: IconType;
-  badge?: string;
-  border?: string;
-  isTodo?: boolean;
+function SpaceStationBeaconSvg({ reduced }: { reduced: boolean }) {
+  return (
+    <svg viewBox="0 0 180 120" className="h-24 w-36 shrink-0 overflow-visible" fill="none" aria-hidden="true">
+      {/* Solar Wings */}
+      <rect x="12" y="48" width="44" height="24" rx="3" stroke="#38bdf8" strokeWidth="1.5" fill="#38bdf8" fillOpacity="0.14" />
+      <rect x="124" y="48" width="44" height="24" rx="3" stroke="#38bdf8" strokeWidth="1.5" fill="#38bdf8" fillOpacity="0.14" />
+      <line x1="56" y1="60" x2="124" y2="60" stroke="#94a3b8" strokeWidth="2.5" />
+      {/* Station Hub */}
+      <rect x="74" y="42" width="32" height="36" rx="8" fill="#5b4bff" fillOpacity="0.35" stroke="#fbbf24" strokeWidth="1.6" />
+      {/* Radio Signal Dish + Pulses */}
+      <circle
+        cx="90"
+        cy="24"
+        r="12"
+        stroke="#ff6b4a"
+        strokeWidth="1.4"
+        className={reduced ? '' : 'animate-star-pulse-a'}
+      />
+      <circle cx="90" cy="24" r="4" fill="#fbbf24" />
+      <line x1="90" y1="42" x2="90" y2="28" stroke="#fbbf24" strokeWidth="1.6" />
+    </svg>
+  );
 }
 
 function PaperPlaneSequence({ onReset }: { onReset: () => void }) {
   const reduced = useReducedMotion();
 
   return (
-    <div className="sticker-shadow relative flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-3xl border border-mint/40 bg-gradient-to-br from-mint/12 via-white to-sky/12 p-8 text-center dark:via-obsidian-elevated">
+    <div className="space-text-scrim relative flex min-h-[280px] flex-col items-center justify-center overflow-hidden p-6 text-center">
       <motion.div
-        aria-hidden="true"
-        initial={reduced ? { opacity: 0 } : { scale: 1.5, rotate: -10, x: 0, y: 40, opacity: 1 }}
+        initial={reduced ? { opacity: 1 } : { x: 0, y: 30, scale: 0.9, opacity: 1 }}
         animate={
           reduced
-            ? { opacity: 0 }
+            ? { opacity: 1 }
             : {
-                scale: [1.4, 0.9, 0.75],
-                rotate: [-8, 12, 24],
+                scale: [0.9, 1.05, 0.72],
+                rotate: [0, -14, -22],
                 x: [0, 30, 320],
                 y: [30, -20, -220],
                 opacity: [1, 1, 0],
@@ -97,16 +92,16 @@ function PaperPlaneSequence({ onReset }: { onReset: () => void }) {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-mint to-sky text-white shadow-sm">
           <FiCheck className="h-6 w-6" />
         </div>
-        <h2 className="mt-4 font-script text-4xl font-bold text-ink dark:text-chalk">
+        <h2 className="mt-4 font-serif text-3xl text-ink dark:text-chalk">
           Message dispatched!
         </h2>
-        <p className="mt-2 font-mono text-xs text-black/65 dark:text-white/65">
+        <p className="mt-2 max-w-[42ch] font-mono text-xs text-black/65 dark:text-white/65">
           Your note folded up and is on its way to {PROFILE.links.email}. Thanks for reaching out!
         </p>
         <button
           type="button"
           onClick={onReset}
-          className="mt-6 inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 font-mono text-xs font-medium text-ink hover:border-coral dark:border-white/15 dark:bg-obsidian dark:text-chalk"
+          className="mt-6 inline-flex items-center gap-2 font-mono text-xs font-medium text-accent underline underline-offset-4 hover:text-coral dark:text-sky dark:hover:text-sunny"
         >
           <FiRefreshCw className="h-3.5 w-3.5" />
           Send another message
@@ -116,10 +111,16 @@ function PaperPlaneSequence({ onReset }: { onReset: () => void }) {
   );
 }
 
+/**
+ * Space-station Contact page with boxless form / email fallback:
+ * - No cards, no Facebook TODO, no POST http://localhost line
+ * - Direct mailto fallback when VITE_API_URL is unset
+ */
 export function ContactClient() {
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
+  const hasContactApi = getContactApiBase().length > 0;
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [form, setForm] = useState<ContactFormState>({
+  const [form, setForm] = useState<ContactPayload>({
     name: '',
     email: '',
     message: '',
@@ -130,9 +131,13 @@ export function ContactClient() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const copyEmail = async () => {
-    await navigator.clipboard?.writeText(PROFILE.links.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 1600);
+    try {
+      await navigator.clipboard.writeText(PROFILE.links.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1600);
+    } catch {
+      // ignore clipboard permissions
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -146,31 +151,29 @@ export function ContactClient() {
 
     try {
       await postContactMessage(form);
-
       setStatus('folding');
       setTimeout(() => {
         setStatus('sent');
         setForm({ name: '', email: '', message: '', website: '' });
-      }, reduced ? 50 : 380);
+      }, reduced ? 80 : 380);
     } catch (err) {
       setStatus('error');
-      const message =
+      setErrorMessage(
         err instanceof Error && err.message
           ? err.message
-          : 'Unable to reach contact service. Please email directly instead.';
-      setErrorMessage(message);
+          : 'Could not reach the backend mail service. Please use direct email instead.'
+      );
     }
   };
 
-  const socialCards: SocialCard[] = [
+  const socialChannels = [
     {
       id: 'linkedin',
       label: 'LinkedIn',
       handle: 'in/parichay-gupta',
       href: PROFILE.links.linkedin,
       icon: FaLinkedinIn,
-      badge: 'from-sky-400 to-blue-600',
-      border: 'border-sky/35 hover:border-sky',
+      accent: 'text-sky-600 dark:text-sky',
     },
     {
       id: 'github',
@@ -178,8 +181,7 @@ export function ContactClient() {
       handle: '@parichaygupta',
       href: PROFILE.links.github,
       icon: FaGithub,
-      badge: 'from-accent to-purple-600',
-      border: 'border-accent/35 hover:border-accent',
+      accent: 'text-accent dark:text-accent-bright',
     },
     {
       id: 'instagram',
@@ -187,149 +189,123 @@ export function ContactClient() {
       handle: '@parichay.gupta',
       href: PROFILE.links.instagram,
       icon: FaInstagram,
-      badge: 'from-coral via-berry to-sunny',
-      border: 'border-berry/35 hover:border-berry',
-    },
-    {
-      id: 'facebook',
-      label: 'Facebook',
-      handle: PROFILE.links.facebook.todo,
-      href: PROFILE.links.facebook.url,
-      icon: FaFacebookF,
-      isTodo: true,
+      accent: 'text-berry dark:text-pink-300',
     },
   ];
 
   return (
     <div className="bg-notebook-grid">
-      <TrajectoryRail sections={CONTACT_TRAJECTORY} />
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div id="contact-overview" className="scroll-mt-16">
-          <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-coral dark:text-sunny">
-            <PlanetEmblem className="h-4 w-4" from="#ff6b4a" to="#ec4899" ringColor="#38bdf8" />
-            <span>* Subspace Relay &amp; Orbital Channels</span>
-          </p>
-          <h1 className="mt-2 font-script text-5xl font-bold tracking-tight text-ink sm:text-6xl dark:text-chalk">
-            Get in Touch
-          </h1>
-          <p className="mt-3 max-w-2xl font-mono text-xs leading-relaxed text-black/65 sm:text-sm dark:text-white/65">
-            Beam across orbiting social satellites or dispatch a note straight to my inbox via the
-            Spring Boot subspace relay.
-          </p>
-        </div>
+      <div className="mx-auto max-w-[1100px] space-y-14 px-4 py-14 sm:space-y-24 sm:px-6 sm:py-24">
+        <header className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div className="space-text-scrim max-w-[58ch] py-2">
+            <h1 className="font-serif text-4xl tracking-tight text-ink sm:text-5xl dark:text-chalk">
+              Contact
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-black/75 dark:text-white/75">
+              Reach out directly by email or on social channels below.
+            </p>
+          </div>
+          <SpaceStationBeaconSvg reduced={reduced} />
+        </header>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
-          <div id="contact-channels" className="scroll-mt-16 space-y-4 lg:col-span-5">
-            <div className="sticker-shadow rounded-3xl border border-mint/40 bg-white p-5 dark:bg-obsidian-elevated">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-mint to-sky text-white shadow-xs">
-                    <FiMail className="h-5 w-5" />
-                    <SunEmblem className="absolute -top-1.5 -right-1.5 h-3.5 w-3.5" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-bold text-ink dark:text-chalk">Email</div>
-                    <a
-                      href={`mailto:${PROFILE.links.email}`}
-                      className="font-mono text-xs text-emerald-700 hover:underline dark:text-mint"
-                    >
-                      {PROFILE.links.email}
-                    </a>
-                  </div>
+        <div className="grid items-start gap-12 lg:grid-cols-12">
+          {/* Open Space Station Channels (boxless rows) */}
+          <div className="min-w-0 space-y-6 lg:col-span-5">
+            <div className="space-text-scrim flex flex-wrap items-center justify-between gap-3 border-b border-black/12 pb-4 dark:border-white/12">
+              <div className="flex min-w-0 items-center gap-3">
+                <FiMail className="h-5 w-5 shrink-0 text-emerald-700 dark:text-mint" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-ink dark:text-chalk">Email</div>
+                  <a
+                    href={`mailto:${PROFILE.links.email}`}
+                    className="block font-mono text-xs break-all text-emerald-700 hover:underline dark:text-mint"
+                  >
+                    {PROFILE.links.email}
+                  </a>
                 </div>
-                <button
-                  type="button"
-                  onClick={copyEmail}
-                  aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-paper px-3 py-1.5 font-mono text-xs text-black/75 hover:border-mint dark:border-white/12 dark:bg-obsidian dark:text-white/75"
-                >
-                  {copiedEmail ? (
-                    <FiCheck className="h-3.5 w-3.5 text-mint" />
-                  ) : (
-                    <FiCopy className="h-3.5 w-3.5" />
-                  )}
-                  {copiedEmail ? 'Copied' : 'Copy'}
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label="Copy email address"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-black/70 hover:text-ink dark:text-white/70 dark:hover:text-chalk"
+              >
+                {copiedEmail ? (
+                  <FiCheck className="h-3.5 w-3.5 text-mint" />
+                ) : (
+                  <FiCopy className="h-3.5 w-3.5" />
+                )}
+                {copiedEmail ? 'Copied' : 'Copy'}
+              </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              {socialCards.map((card) => {
-                const Icon = card.icon;
-                if (card.isTodo || !card.href) {
-                  return (
-                    <div
-                      key={card.id}
-                      className="flex items-center gap-3 rounded-3xl border border-dashed border-sunny/60 bg-sunny/10 p-4"
-                    >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sunny/25 text-amber-800 dark:text-sunny">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-ink dark:text-chalk">{card.label}</div>
-                        <div className="truncate font-mono text-[11px] text-amber-700 dark:text-sunny">
-                          {card.handle}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
-
+            <div className="divide-y divide-black/10 dark:divide-white/10">
+              {socialChannels.map((ch) => {
+                const Icon = ch.icon;
                 return (
                   <a
-                    key={card.id}
-                    href={card.href}
+                    key={ch.id}
+                    href={ch.href}
                     target="_blank"
                     rel="noreferrer"
-                    className={`sticker-shadow group flex items-center gap-3 rounded-3xl border bg-white p-4 transition-all hover:-translate-y-0.5 dark:bg-obsidian-elevated ${card.border ?? ''}`}
+                    className="group flex items-center gap-3 py-3.5 transition-transform hover:translate-x-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${card.badge ?? ''} text-white shadow-xs`}
-                    >
-                      <Icon className="h-4 w-4" />
+                    <Icon className={`h-4 w-4 shrink-0 ${ch.accent}`} aria-hidden="true" />
+                    <span className="text-sm font-semibold text-ink dark:text-chalk">
+                      {ch.label}
                     </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-ink dark:text-chalk">{card.label}</div>
-                      <div className="truncate font-mono text-xs text-black/60 dark:text-white/60">
-                        {card.handle}
-                      </div>
-                    </div>
+                    <span className="ml-auto font-mono text-xs text-black/60 group-hover:text-ink dark:text-white/60 dark:group-hover:text-chalk">
+                      {ch.handle}
+                    </span>
                   </a>
                 );
               })}
             </div>
           </div>
 
-          <div id="contact-form" className="scroll-mt-16 lg:col-span-7">
-            <AnimatePresence mode="popLayout">
-              {status === 'sent' ? (
-                <PaperPlaneSequence key="sent" onReset={() => setStatus('idle')} />
-              ) : (
-                <motion.form
-                  key="form"
-                  onSubmit={handleSubmit}
-                  noValidate
-                  animate={
-                    status === 'folding' && !reduced
-                      ? {
-                          scale: 0.45,
-                          rotateX: 55,
-                          rotateZ: -12,
-                          y: -40,
-                          opacity: 0,
-                        }
-                      : { scale: 1, rotateX: 0, rotateZ: 0, y: 0, opacity: 1 }
-                  }
-                  transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformPerspective: 1000 }}
-                  className="sticker-shadow overflow-hidden rounded-3xl border border-black/12 bg-white dark:border-white/15 dark:bg-obsidian-elevated"
-                >
-                  <div className="h-2 w-full bg-gradient-to-r from-coral via-sunny via-mint to-accent" />
-                  <div className="p-6 sm:p-8">
+          {/* Boxless Form or Email Fallback */}
+          <div className="space-text-scrim min-w-0 py-2 lg:col-span-7">
+            {!hasContactApi ? (
+              <div>
+                <h2 className="font-serif text-3xl text-ink dark:text-chalk">Send a Message</h2>
+                <p className="mt-3 max-w-[55ch] text-sm leading-relaxed text-black/75 sm:text-base dark:text-white/75">
+                  Write to me directly by email and I&apos;ll respond as soon as I can.
+                </p>
+                <div className="mt-6">
+                  <MagneticButton
+                    as="a"
+                    href={`mailto:${PROFILE.links.email}?subject=Hello%20Parichay`}
+                    className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-5 py-3 text-center text-xs font-semibold text-white shadow-md hover:opacity-95 sm:px-6 sm:text-sm"
+                  >
+                    <FiMail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="break-words">Email {PROFILE.links.email}</span>
+                  </MagneticButton>
+                </div>
+              </div>
+            ) : (
+              <AnimatePresence mode="popLayout">
+                {status === 'sent' ? (
+                  <PaperPlaneSequence key="sent" onReset={() => setStatus('idle')} />
+                ) : (
+                  <motion.form
+                    key="form"
+                    onSubmit={handleSubmit}
+                    noValidate
+                    animate={
+                      status === 'folding' && !reduced
+                        ? {
+                            scale: 0.45,
+                            rotateX: 55,
+                            rotateZ: -12,
+                            y: -40,
+                            opacity: 0,
+                          }
+                        : { scale: 1, rotateX: 0, rotateZ: 0, y: 0, opacity: 1 }
+                    }
+                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformPerspective: 1000 }}
+                  >
                     <h2 className="font-serif text-3xl text-ink dark:text-chalk">Send a Message</h2>
-                    <p className="mt-1 font-mono text-xs text-black/50 dark:text-white/50">
-                      POST {API_BASE}/api/contact
-                    </p>
 
                     <div className="hidden" aria-hidden="true">
                       <label htmlFor="website">Website</label>
@@ -344,7 +320,7 @@ export function ContactClient() {
                       />
                     </div>
 
-                    <div className="mt-5 space-y-4">
+                    <div className="mt-6 space-y-6">
                       <div>
                         <label
                           htmlFor="contact-name"
@@ -358,7 +334,7 @@ export function ContactClient() {
                           value={form.name}
                           onChange={(e) => setForm({ ...form, name: e.target.value })}
                           placeholder="Your name"
-                          className="mt-1.5 w-full rounded-2xl border border-black/12 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-black/35 focus:border-coral focus:outline-none dark:border-white/12 dark:bg-obsidian dark:text-chalk dark:placeholder:text-white/35 dark:focus:border-sky"
+                          className="mt-1 w-full border-0 border-b border-black/20 bg-transparent px-0 py-2.5 text-sm text-ink placeholder:text-black/35 focus:border-coral focus:outline-none dark:border-white/25 dark:text-chalk dark:placeholder:text-white/35 dark:focus:border-sky"
                         />
                         {fieldErrors.name && (
                           <p className="mt-1 font-mono text-xs text-coral">
@@ -380,7 +356,7 @@ export function ContactClient() {
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
                           placeholder="you@example.com"
-                          className="mt-1.5 w-full rounded-2xl border border-black/12 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-black/35 focus:border-coral focus:outline-none dark:border-white/12 dark:bg-obsidian dark:text-chalk dark:placeholder:text-white/35 dark:focus:border-sky"
+                          className="mt-1 w-full border-0 border-b border-black/20 bg-transparent px-0 py-2.5 text-sm text-ink placeholder:text-black/35 focus:border-coral focus:outline-none dark:border-white/25 dark:text-chalk dark:placeholder:text-white/35 dark:focus:border-sky"
                         />
                         {fieldErrors.email && (
                           <p className="mt-1 font-mono text-xs text-coral">
@@ -398,11 +374,11 @@ export function ContactClient() {
                         </label>
                         <textarea
                           id="contact-message"
-                          rows={5}
+                          rows={4}
                           value={form.message}
                           onChange={(e) => setForm({ ...form, message: e.target.value })}
                           placeholder="Tell me about your team, role, or engineering challenge..."
-                          className="mt-1.5 w-full rounded-2xl border border-black/12 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-black/35 focus:border-coral focus:outline-none dark:border-white/12 dark:bg-obsidian dark:text-chalk dark:placeholder:text-white/35 dark:focus:border-sky"
+                          className="mt-1 w-full resize-y border-0 border-b border-black/20 bg-transparent px-0 py-2.5 text-sm text-ink placeholder:text-black/35 focus:border-coral focus:outline-none dark:border-white/25 dark:text-chalk dark:placeholder:text-white/35 dark:focus:border-sky"
                         />
                         {fieldErrors.message && (
                           <p className="mt-1 font-mono text-xs text-coral">
@@ -415,14 +391,14 @@ export function ContactClient() {
                     {status === 'error' && (
                       <div
                         role="alert"
-                        className="mt-4 flex items-start gap-2.5 rounded-2xl border border-coral/35 bg-coral/10 p-3.5 text-xs text-coral"
+                        className="mt-4 flex items-start gap-2.5 text-xs text-coral"
                       >
                         <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{errorMessage}</span>
                       </div>
                     )}
 
-                    <div className="mt-6">
+                    <div className="mt-7">
                       <MagneticButton
                         type="submit"
                         disabled={status === 'submitting' || status === 'folding'}
@@ -431,7 +407,7 @@ export function ContactClient() {
                         {status === 'submitting' ? (
                           <CosmicBarLoader
                             size="sm"
-                            label="Transmitting via subspace..."
+                            label="Sending message..."
                             className="[&_span]:text-white"
                           />
                         ) : (
@@ -442,10 +418,10 @@ export function ContactClient() {
                         )}
                       </MagneticButton>
                     </div>
-                  </div>
-                </motion.form>
-              )}
-            </AnimatePresence>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            )}
           </div>
         </div>
       </div>
