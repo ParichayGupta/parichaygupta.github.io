@@ -20,7 +20,16 @@ import {
 import { PROFILE } from '@/data/profile';
 import { MagneticButton } from '@/components/MagneticButton';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
 import { SunEmblem, PlanetEmblem } from '@/components/GalaxyEmblems';
+
+const CONTACT_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'contact-overview', label: 'Overview' },
+  { id: 'contact-channels', label: 'Channels' },
+  { id: 'contact-form', label: 'Message' },
+  { id: 'next-stop', label: 'Next Stop' },
+];
 import {
   API_BASE,
   postContactMessage,
@@ -193,8 +202,9 @@ export function ContactClient() {
 
   return (
     <div className="bg-notebook-grid">
+      <TrajectoryRail sections={CONTACT_TRAJECTORY} />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
+        <div id="contact-overview" className="scroll-mt-16">
           <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-coral dark:text-sunny">
             <PlanetEmblem className="h-4 w-4" from="#ff6b4a" to="#ec4899" ringColor="#38bdf8" />
             <span>* Subspace Relay &amp; Orbital Channels</span>
@@ -209,7 +219,7 @@ export function ContactClient() {
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
+          <div id="contact-channels" className="scroll-mt-16 space-y-4 lg:col-span-5">
             <div className="sticker-shadow rounded-3xl border border-mint/40 bg-white p-5 dark:bg-obsidian-elevated">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
@@ -290,7 +300,7 @@ export function ContactClient() {
             </div>
           </div>
 
-          <div className="lg:col-span-7">
+          <div id="contact-form" className="scroll-mt-16 lg:col-span-7">
             <AnimatePresence mode="popLayout">
               {status === 'sent' ? (
                 <PaperPlaneSequence key="sent" onReset={() => setStatus('idle')} />
@@ -439,6 +449,8 @@ export function ContactClient() {
           </div>
         </div>
       </div>
+
+      <NextStopCard currentRoute="/contact" />
     </div>
   );
 }

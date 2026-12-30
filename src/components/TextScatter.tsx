@@ -180,11 +180,12 @@ export function TextScatter({ text, className = '' }: TextScatterProps) {
           p.rotate += p.vr * dt;
 
           if (
-            Math.abs(p.x) < 0.6 &&
-            Math.abs(p.y) < 0.6 &&
-            Math.abs(p.rotate) < 0.6 &&
-            Math.abs(p.vx) < 3 &&
-            Math.abs(p.vy) < 3
+            now - p.introStart - p.introDelay > 1300 ||
+            (Math.abs(p.x) < 0.6 &&
+              Math.abs(p.y) < 0.6 &&
+              Math.abs(p.rotate) < 0.6 &&
+              Math.abs(p.vx) < 3 &&
+              Math.abs(p.vy) < 3)
           ) {
             p.x = 0;
             p.y = 0;

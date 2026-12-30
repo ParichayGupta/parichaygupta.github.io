@@ -61,8 +61,9 @@ export function NotFoundClient() {
                 href="/"
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm"
               >
-                <FiHome className="h-4 w-4" />
-                Return Home
+                <FiHome className="h-4 w-4" aria-hidden="true" />
+                <span>Home</span>
+                <span className="font-mono text-[10.5px] opacity-80">· Solar Launchpad</span>
               </MagneticButton>
               <button
                 type="button"

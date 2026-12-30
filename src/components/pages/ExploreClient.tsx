@@ -31,7 +31,7 @@ interface WallDestination {
 const DESTINATIONS: WallDestination[] = [
   {
     id: 'home',
-    label: 'HOME · SOLAR HERO',
+    label: 'Home · Solar Launchpad',
     href: '/',
     sector: 'sector://home-desk',
     description: `${PROFILE.name}, KPMG Solar Core role, and interactive Liquid Star Constellation.`,
@@ -41,7 +41,7 @@ const DESTINATIONS: WallDestination[] = [
   },
   {
     id: 'skills',
-    label: 'SKILLS · PERIODIC TABLE',
+    label: 'Skills · Periodic Table',
     href: '/skills',
     sector: 'sector://periodic-nebula',
     description: '30 verified skills mapped into Solar Cores, Nebulae, Databases, and Orbital Tools.',
@@ -51,7 +51,7 @@ const DESTINATIONS: WallDestination[] = [
   },
   {
     id: 'experience',
-    label: 'EXPERIENCE · ORBIT LOG',
+    label: 'Experience · Orbit Log',
     href: '/experience',
     sector: 'sector://commit-orbit',
     description: `${PROFILE.yearsExperience} years across KPMG Assurance & Consulting and Cognizant.`,
@@ -61,7 +61,7 @@ const DESTINATIONS: WallDestination[] = [
   },
   {
     id: 'projects',
-    label: 'PROJECTS · EXOPLANETS',
+    label: 'Projects · Case Studies',
     href: '/projects',
     sector: 'sector://architecture-bay',
     description: 'Case studies & animated architectures spanning Spring Boot, Kafka, Redis & React.',
@@ -71,7 +71,7 @@ const DESTINATIONS: WallDestination[] = [
   },
   {
     id: 'about',
-    label: 'ABOUT · STAR CHAPTERS',
+    label: 'About · Story Chapters',
     href: '/about',
     sector: 'sector://captain-log',
     description: 'Scroll-story chapters from BTech in Indore to distributed Java & 599-day Scaler streak.',
@@ -81,7 +81,7 @@ const DESTINATIONS: WallDestination[] = [
   },
   {
     id: 'contact',
-    label: 'CONTACT · SUBSPACE RELAY',
+    label: 'Contact · Subspace Relay',
     href: '/contact',
     sector: 'sector://subspace-relay',
     description: `Connect via LinkedIn, GitHub, Instagram, or email (${PROFILE.links.email}).`,
@@ -384,8 +384,9 @@ export function ExploreClient() {
                 href={activeDest.href}
                 className={`inline-flex items-center gap-2 rounded-full bg-gradient-to-r ${activeDest.gradient} px-5 py-2.5 font-mono text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-95`}
               >
-                Warp to {activeDest.href}
-                <FiArrowUpRight className="h-3.5 w-3.5" />
+                <span>{activeDest.label.split(' · ')[0]}</span>
+                <span className="text-[10px] opacity-80">· {activeDest.label.split(' · ')[1]}</span>
+                <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -394,6 +395,7 @@ export function ExploreClient() {
             {DESTINATIONS.map((dest) => {
               const Icon = EMBLEM_COMPONENTS[dest.emblem];
               const isCurrent = dest.id === hoveredDestId;
+              const [pageName, subtitle] = dest.label.split(' · ');
               return (
                 <Link
                   key={dest.id}
@@ -412,10 +414,10 @@ export function ExploreClient() {
                   </div>
                   <div className="mt-3">
                     <div className="font-mono text-xs font-bold text-ink dark:text-chalk">
-                      {dest.label.split(' · ')[0]}
+                      {pageName}
                     </div>
                     <div className="mt-0.5 font-mono text-[10px] text-black/55 dark:text-white/55">
-                      {dest.href}
+                      {subtitle}
                     </div>
                   </div>
                 </Link>

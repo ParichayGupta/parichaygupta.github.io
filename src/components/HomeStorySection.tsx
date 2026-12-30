@@ -56,7 +56,7 @@ export function HomeStorySection() {
     >
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
         {/* Sticky Left Narrative Companion */}
-        <div className="lg:sticky lg:top-28 lg:col-span-5">
+        <div className="lg:sticky lg:top-16 lg:col-span-5">
           <div className="rounded-3xl bg-gradient-to-br from-coral/40 via-accent/35 to-sky/40 p-[1.5px] shadow-md">
             <div className="relative overflow-hidden rounded-[22.5px] bg-gradient-to-br from-white/95 via-rose-50/70 to-indigo-50/85 p-6 sm:p-7 dark:from-[#100d24]/95 dark:via-[#151232]/95 dark:to-[#0c1428]/95">
               <div
@@ -113,16 +113,18 @@ export function HomeStorySection() {
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <Link
                     href="/about"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-accent via-berry to-coral px-4 py-2 font-mono text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-accent via-berry to-coral px-4 py-2 font-mono text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    Read full story
-                    <FiArrowRight className="h-3.5 w-3.5" />
+                    <span>About</span>
+                    <span className="text-[10px] opacity-80">· Story Chapters</span>
+                    <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/experience"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-4 py-2 font-mono text-xs font-semibold text-ink transition-colors hover:border-sky dark:border-white/15 dark:bg-white/10 dark:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-4 py-2 font-mono text-xs font-semibold text-ink transition-colors hover:border-sky focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/15 dark:bg-white/10 dark:text-white"
                   >
-                    Inspect git timeline
+                    <span>Experience</span>
+                    <span className="text-[10px] opacity-60">· Orbit Log</span>
                   </Link>
                 </div>
               </div>

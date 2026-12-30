@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
 import { useTheme } from '@/context/ThemeContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -13,6 +13,7 @@ import { RecruiterView } from '@/components/RecruiterView';
 import { SpaceBootSplash } from '@/components/SpaceBootSplash';
 import { SpaceAmbience } from '@/components/SpaceAmbience';
 import { CosmicRouteLoader } from '@/components/CosmicRouteLoader';
+import { FLIGHT_STOPS, getFlightStopIndex } from '@/lib/flightPath';
 
 interface FullShellProps {
   children: ReactNode;
@@ -24,9 +25,16 @@ interface FullShellProps {
  */
 export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const reduced = useReducedMotion();
   const { recruiterMode } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showBoot, setShowBoot] = useState(false);
+  const activeRouteRef = useRef<string | null>(pathname);
+
+  useEffect(() => {
+    activeRouteRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -38,6 +46,7 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
 
   const finishBoot = () => {
     window.sessionStorage.setItem('pg_boot_seen', '1');
+    window.sessionStorage.setItem('pg_orbit_entered', '1');
     setShowBoot(false);
   };
 
@@ -45,16 +54,48 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
+  // Global Cmd/Ctrl+K command palette + Left/Right Arrow Flight Path navigation (ignored while typing)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
+        return;
       }
+
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (paletteOpen || recruiterMode || showBoot) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"], [role="dialog"][aria-modal="true"]')
+        ) {
+          return;
+        }
+      }
+
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
+      const currentIdx = getFlightStopIndex(activeRouteRef.current ?? pathname);
+      if (currentIdx < 0) return;
+
+      e.preventDefault();
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      const nextIdx = (currentIdx + delta + FLIGHT_STOPS.length) % FLIGHT_STOPS.length;
+      const nextTo = FLIGHT_STOPS[nextIdx].to;
+      activeRouteRef.current = nextTo;
+      router.push(nextTo);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [pathname, router, paletteOpen, recruiterMode, showBoot]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -79,7 +120,10 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
           </div>
         ) : (
           <main className="relative z-10 flex-1">
-            <div key={pathname} className="animate-page-enter">
+            <div
+              key={pathname}
+              className={reduced ? '' : 'animate-page-enter'}
+            >
               {children}
             </div>
           </main>
