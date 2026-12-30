@@ -11,6 +11,8 @@ import { MinimalShell } from '@/components/MinimalShell';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { CosmicOrbitTimeline } from '@/components/CosmicOrbitTimeline';
 import { QuoteSection } from '@/components/QuoteSection';
+import { NextStopCard } from '@/components/NextStopCard';
+import Loading from '@/app/loading';
 import { QUOTES } from '@/data/quotes';
 
 describe('Portfolio Next.js App', () => {
@@ -51,8 +53,26 @@ describe('Portfolio Next.js App', () => {
 
     const footer = document.querySelector('footer');
     expect(footer).toBeInTheDocument();
-    expect(footer?.querySelectorAll('a')).toHaveLength(0);
+    const footerLinks = footer?.querySelectorAll('a') ?? [];
+    expect(footerLinks).toHaveLength(1);
+    expect(footerLinks[0]).toHaveAttribute('href', '/explore');
+    expect(footerLinks[0]).toHaveAttribute('aria-label', 'Galaxy Wall');
     expect(footer?.textContent).toMatch(/Parichay Gupta\. All rights reserved\./i);
+
+    expect(screen.queryByText(/Deep-Space Highlights/i)).not.toBeInTheDocument();
+
+    const orbitDock = screen.getByRole('navigation', { name: /Primary navigation/i });
+    const dockLinks = Array.from(orbitDock.querySelectorAll('a'));
+    expect(dockLinks.map((a) => a.textContent?.trim())).toEqual([
+      'Home',
+      'Skills',
+      'Experience',
+      'Projects',
+      'About',
+      'Contact',
+    ]);
+    expect(dockLinks[0]).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('region', { name: /Next stop: Skills/i })).toBeInTheDocument();
 
     const scatterTarget = screen.getByRole('heading', { name: /Parichay Gupta/i }).firstElementChild;
     if (scatterTarget) {
@@ -286,5 +306,20 @@ describe('Portfolio Next.js App', () => {
       const rendered = screen.getByTestId('home-cosmic-quote').textContent || '';
       expect(rendered).toContain(QUOTES[Number(nextIdx)]);
     });
+  });
+
+  it('loops Contact NextStopCard back to Home and renders Entering next orbit only on first visit', () => {
+    render(<NextStopCard currentRoute="/contact" />);
+    expect(screen.getByRole('region', { name: /Next stop: Home/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Home$/i })).toHaveAttribute('href', '/');
+
+    window.sessionStorage.clear();
+    const { unmount } = render(<Loading />);
+    expect(screen.getByText(/Entering next orbit\.\.\./i)).toBeInTheDocument();
+    expect(window.sessionStorage.getItem('pg_orbit_entered')).toBe('1');
+    unmount();
+
+    render(<Loading />);
+    expect(screen.queryByText(/Entering next orbit\.\.\./i)).not.toBeInTheDocument();
   });
 });

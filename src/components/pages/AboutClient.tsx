@@ -1,12 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
-import { FiArrowRight, FiBookOpen } from 'react-icons/fi';
+import { FiBookOpen } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
 import { NebulaEmblem, PlanetEmblem, SunEmblem, StarEmblem } from '@/components/GalaxyEmblems';
+
+const ABOUT_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'about-overview', label: 'Overview' },
+  ...PROFILE.aboutChapters.map((ch) => ({
+    id: `chapter-${ch.chapter}`,
+    label: `Ch ${ch.chapter}`,
+  })),
+  { id: 'next-stop', label: 'Next Stop' },
+];
 
 interface ChapterColor {
   border: string;
@@ -60,8 +70,9 @@ export function AboutClient() {
 
   return (
     <div className="bg-notebook-grid">
+      <TrajectoryRail sections={ABOUT_TRAJECTORY} />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
+        <div id="about-overview" className="scroll-mt-16">
           <p className="font-mono text-xs uppercase tracking-widest text-accent dark:text-sky">
             * Scroll-Story Biography
           </p>
@@ -146,26 +157,11 @@ export function AboutClient() {
               );
             })}
 
-            <div className="sticker-shadow flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-coral/35 bg-gradient-to-r from-coral/12 via-sunny/12 to-sky/12 p-6">
-              <div>
-                <h3 className="text-base font-bold text-ink dark:text-chalk">
-                  Want to collaborate or discuss a backend / full-stack role?
-                </h3>
-                <p className="mt-1 font-mono text-xs text-black/65 sm:text-sm dark:text-white/65">
-                  Reach out directly or inspect my commit history and projects.
-                </p>
-              </div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95"
-              >
-                Contact Me
-                <FiArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
           </div>
         </div>
       </div>
+
+      <NextStopCard currentRoute="/about" />
     </div>
   );
 }

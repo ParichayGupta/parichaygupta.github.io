@@ -20,7 +20,8 @@ interface MissionStop {
   summary: string;
   tags: string[];
   href: string;
-  linkLabel: string;
+  pageName: string;
+  subLabel: string;
   celestial: CosmicCelestial;
   accent: CosmicAccent;
 }
@@ -36,7 +37,8 @@ const MISSION_STOPS: MissionStop[] = [
       'Built strong fundamentals in Java, OOPS, Data Structures, and backend systems modeling in Indore.',
     tags: ['Java', 'OOPS', 'Data Structures', 'SQL'],
     href: '/about#chapter-01',
-    linkLabel: 'Read origin chapter →',
+    pageName: 'About',
+    subLabel: 'Story Chapters',
     celestial: 'moon',
     accent: 'indigo',
   },
@@ -50,7 +52,8 @@ const MISSION_STOPS: MissionStop[] = [
       'Engineered Spring Boot microservices, zero-loss Apache Kafka pipelines, and Redis caching serving 100k+ daily active users.',
     tags: ['Spring Boot', 'Apache Kafka', 'Redis', 'JUnit5 & Mockito'],
     href: '/experience',
-    linkLabel: 'Inspect commit log →',
+    pageName: 'Experience',
+    subLabel: 'Orbit Log',
     celestial: 'satellite',
     accent: 'cyan',
   },
@@ -64,7 +67,8 @@ const MISSION_STOPS: MissionStop[] = [
       'Sustained a 599-day algorithmic streak paired with thread-safe reservation locking and scalable API design.',
     tags: ['Concurrency', 'LLD / HLD', 'Design Patterns', 'AWS'],
     href: '/skills',
-    linkLabel: 'Explore skill elements →',
+    pageName: 'Skills',
+    subLabel: 'Periodic Table',
     celestial: 'comet',
     accent: 'rose',
   },
@@ -78,7 +82,8 @@ const MISSION_STOPS: MissionStop[] = [
       'Leading full-stack financial calculation suites, vault-backed Spring Security migrations, and >90% SSO timeout reduction.',
     tags: ['React + TypeScript', 'Spring Security', 'Vault Migration', 'REST APIs'],
     href: '/projects',
-    linkLabel: 'Inspect architecture →',
+    pageName: 'Projects',
+    subLabel: 'Case Studies',
     celestial: 'rocket',
     accent: 'amber',
   },
@@ -94,7 +99,11 @@ export function CosmicOrbitTimeline() {
   const palette = COSMIC_ACCENTS[current.accent];
 
   return (
-    <section aria-label="Cosmic engineering trajectory" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section
+      id="mission-orbit"
+      aria-label="Cosmic engineering trajectory"
+      className="scroll-mt-16 mx-auto max-w-6xl px-4 py-12 sm:px-6"
+    >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-accent dark:text-sky">
@@ -198,10 +207,11 @@ export function CosmicOrbitTimeline() {
 
             <Link
               href={current.href}
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-black/15 bg-white/95 px-5 py-2.5 font-mono text-xs font-semibold text-ink shadow-xs transition-transform hover:-translate-y-0.5 hover:border-accent md:self-center dark:border-white/20 dark:bg-white/10 dark:text-white"
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-black/15 bg-white/95 px-5 py-2.5 font-mono text-xs font-semibold text-ink shadow-xs transition-transform hover:-translate-y-0.5 hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent md:self-center dark:border-white/20 dark:bg-white/10 dark:text-white"
             >
-              {current.linkLabel.replace(' →', '')}
-              <FiArrowRight className="h-3.5 w-3.5" />
+              <span>{current.pageName}</span>
+              <span className="text-[10px] opacity-60">· {current.subLabel}</span>
+              <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>

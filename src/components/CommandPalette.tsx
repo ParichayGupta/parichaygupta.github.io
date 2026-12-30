@@ -26,6 +26,7 @@ interface CommandAction {
   id: string;
   group: 'Navigate' | 'Actions' | 'External';
   label: string;
+  subtitle?: string;
   icon: ComponentType<{ className?: string }>;
   run: (event?: KeyboardEvent | React.MouseEvent<HTMLElement>) => void | Promise<void>;
   keepOpen?: boolean;
@@ -47,13 +48,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const actions = useMemo<CommandAction[]>(
     () => [
-      { id: 'nav-home', group: 'Navigate', label: 'Home', icon: FiHome, run: () => router.push('/') },
-      { id: 'nav-explore', group: 'Navigate', label: 'Galaxy Typographic Wall', icon: FiCompass, run: () => router.push('/explore') },
-      { id: 'nav-skills', group: 'Navigate', label: 'Skills Periodic Table', icon: FiCpu, run: () => router.push('/skills') },
-      { id: 'nav-exp', group: 'Navigate', label: 'Experience Git Log', icon: FiTerminal, run: () => router.push('/experience') },
-      { id: 'nav-proj', group: 'Navigate', label: 'Projects & Architectures', icon: FiLayers, run: () => router.push('/projects') },
-      { id: 'nav-about', group: 'Navigate', label: 'About Chapters', icon: FiUser, run: () => router.push('/about') },
-      { id: 'nav-contact', group: 'Navigate', label: 'Contact & Socials', icon: FiMail, run: () => router.push('/contact') },
+      { id: 'nav-home', group: 'Navigate', label: 'Home', subtitle: 'Solar Launchpad', icon: FiHome, run: () => router.push('/') },
+      { id: 'nav-skills', group: 'Navigate', label: 'Skills', subtitle: 'Periodic Table', icon: FiCpu, run: () => router.push('/skills') },
+      { id: 'nav-exp', group: 'Navigate', label: 'Experience', subtitle: 'Orbit Log', icon: FiTerminal, run: () => router.push('/experience') },
+      { id: 'nav-proj', group: 'Navigate', label: 'Projects', subtitle: 'Case Studies', icon: FiLayers, run: () => router.push('/projects') },
+      { id: 'nav-about', group: 'Navigate', label: 'About', subtitle: 'Story Chapters', icon: FiUser, run: () => router.push('/about') },
+      { id: 'nav-contact', group: 'Navigate', label: 'Contact', subtitle: 'Subspace Relay', icon: FiMail, run: () => router.push('/contact') },
+      { id: 'nav-explore', group: 'Navigate', label: 'Galaxy Wall', subtitle: 'Typographic Navigator', icon: FiCompass, run: () => router.push('/explore') },
       {
         id: 'act-theme',
         group: 'Actions',
@@ -115,7 +116,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     const q = query.trim().toLowerCase();
     if (!q) return actions;
     return actions.filter(
-      (a) => a.label.toLowerCase().includes(q) || a.group.toLowerCase().includes(q)
+      (a) =>
+        a.label.toLowerCase().includes(q) ||
+        (a.subtitle && a.subtitle.toLowerCase().includes(q)) ||
+        a.group.toLowerCase().includes(q)
     );
   }, [actions, query]);
 
@@ -220,10 +224,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     >
                       <span className="flex items-center gap-3">
                         <Icon className="h-4 w-4 shrink-0" />
-                        <span>
-                          {item.id === 'act-copy-email' && copied
-                            ? 'Copied email to clipboard!'
-                            : item.label}
+                        <span className="flex items-baseline gap-2">
+                          <span className="font-medium">
+                            {item.id === 'act-copy-email' && copied
+                              ? 'Copied email to clipboard!'
+                              : item.label}
+                          </span>
+                          {item.subtitle && (
+                            <span className="font-mono text-[11px] opacity-60">
+                              · {item.subtitle}
+                            </span>
+                          )}
                         </span>
                       </span>
                       <span className="font-mono text-[11px] opacity-55">{item.group}</span>

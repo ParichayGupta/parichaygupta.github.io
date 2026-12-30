@@ -16,6 +16,14 @@ import {
   type CosmicAccent,
   type CosmicCelestial,
 } from '@/components/CosmicProjectCard';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
+
+const PROJECTS_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'projects-overview', label: 'Overview' },
+  { id: 'projects-grid', label: 'Projects' },
+  { id: 'next-stop', label: 'Next Stop' },
+];
 
 type ProjectFilter = 'All' | ProjectCategory;
 
@@ -113,8 +121,9 @@ export function ProjectsClient() {
 
   return (
     <div className="bg-notebook-grid">
+      <TrajectoryRail sections={PROJECTS_TRAJECTORY} />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
+        <div id="projects-overview" className="scroll-mt-16">
           <p className="font-mono text-xs uppercase tracking-widest text-berry dark:text-sky">
             * Case Studies &amp; System Architectures
           </p>
@@ -147,7 +156,7 @@ export function ProjectsClient() {
           })}
         </div>
 
-        <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2">
+        <div id="projects-grid" className="scroll-mt-16 mt-8 grid items-stretch gap-6 md:grid-cols-2">
           {filtered.map((project, idx) => {
             const st = PROJECT_STYLES[idx % PROJECT_STYLES.length];
             return (
@@ -261,6 +270,8 @@ export function ProjectsClient() {
           )}
         </AnimatePresence>
       </div>
+
+      <NextStopCard currentRoute="/projects" />
     </div>
   );
 }

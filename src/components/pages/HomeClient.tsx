@@ -12,7 +12,6 @@ import {
   FiArrowDown,
   FiArrowRight,
   FiArrowUpRight,
-  FiCheck,
 } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { MagneticButton } from '@/components/MagneticButton';
@@ -26,12 +25,19 @@ import {
 } from '@/components/CosmicProjectCard';
 import { CosmicOrbitTimeline } from '@/components/CosmicOrbitTimeline';
 import { HomeStorySection } from '@/components/HomeStorySection';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
 import { QuoteSection } from '@/components/QuoteSection';
-import {
-  SunEmblem,
-  PlanetEmblem,
-  StarEmblem,
-} from '@/components/GalaxyEmblems';
+import { SunEmblem } from '@/components/GalaxyEmblems';
+
+const HOME_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'hero-launchpad', label: 'Launchpad' },
+  { id: 'story-log', label: 'Story' },
+  { id: 'mission-orbit', label: 'Milestones' },
+  { id: 'featured-systems', label: 'Systems' },
+  { id: 'next-stop', label: 'Next Stop' },
+  { id: 'cosmic-quote', label: 'Quote' },
+];
 
 const PROJECT_COSMIC_META: ReadonlyArray<{ accent: CosmicAccent; celestial: CosmicCelestial }> = [
   { accent: 'coral', celestial: 'planet' },
@@ -88,7 +94,6 @@ function TypewriterRoles({ roles }: { roles: string[] }) {
 
 export function HomeClient() {
   const reduced = useReducedMotion();
-  const [airdropDismissed, setAirdropDismissed] = useState(false);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const projectsRef = useRef<HTMLElement | null>(null);
 
@@ -111,9 +116,11 @@ export function HomeClient() {
 
   return (
     <div className="bg-notebook-grid overflow-x-clip">
+      <TrajectoryRail sections={HOME_TRAJECTORY} />
+
       {/* Act I · Launchpad Hero with Scroll Depth */}
-      <div ref={heroRef}>
-        <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pt-14">
+      <div id="hero-launchpad" ref={heroRef} className="scroll-mt-16">
+        <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
           {/* Top Centered Signature Header */}
           <div className="mx-auto max-w-6xl text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-sunny/45 bg-white/90 px-3.5 py-1 font-mono text-xs text-ink shadow-xs dark:border-sunny/40 dark:bg-obsidian-elevated/90 dark:text-chalk">
@@ -171,29 +178,25 @@ export function HomeClient() {
             <SkillConstellation />
           </motion.div>
 
-          {/* Primary Galaxy Navigation CTAs */}
+          {/* Primary Navigation CTAs */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <MagneticButton
               as={Link}
               href="/experience"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-6 py-3 text-sm font-semibold text-white shadow-md hover:opacity-95"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-6 py-3 text-sm font-semibold text-white shadow-md hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              Explore Orbit History
-              <FiArrowRight className="h-4 w-4" />
+              <span>Experience</span>
+              <span className="font-mono text-[10.5px] opacity-80">· Orbit Log</span>
+              <FiArrowRight className="h-4 w-4" aria-hidden="true" />
             </MagneticButton>
             <MagneticButton
               as={Link}
               href="/skills"
-              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/95 px-5 py-3 font-mono text-xs font-semibold text-ink hover:border-sky dark:border-white/15 dark:bg-obsidian-elevated dark:text-chalk"
+              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/95 px-5 py-3 text-xs font-semibold text-ink hover:border-sky focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/15 dark:bg-obsidian-elevated dark:text-chalk"
             >
-              Cosmic Periodic Table →
-            </MagneticButton>
-            <MagneticButton
-              as={Link}
-              href="/explore"
-              className="inline-flex items-center gap-2 rounded-full border border-berry/35 bg-white/95 px-5 py-3 font-mono text-xs font-semibold text-berry hover:border-coral dark:border-sunny/35 dark:bg-obsidian-elevated dark:text-sunny"
-            >
-              Typographic Wall →
+              <span>Skills</span>
+              <span className="font-mono text-[10.5px] opacity-60">· Periodic Table</span>
+              <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </MagneticButton>
           </div>
 
@@ -204,7 +207,7 @@ export function HomeClient() {
           >
             <a
               href="#story-log"
-              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/75 px-3.5 py-1.5 font-mono text-[11px] text-black/60 backdrop-blur-xs transition-colors hover:border-accent hover:text-accent dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-sky dark:hover:text-sky"
+              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/75 px-3.5 py-1.5 font-mono text-[11px] text-black/60 transition-colors hover:border-accent hover:text-accent dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-sky dark:hover:text-sky"
             >
               <span>Scroll to read mission log</span>
               <FiArrowDown className="h-3 w-3 animate-bounce" />
@@ -214,7 +217,7 @@ export function HomeClient() {
       </div>
 
       {/* Act II · Scroll-Lit Engineering Story */}
-      <div id="story-log">
+      <div id="story-log" className="scroll-mt-16">
         <HomeStorySection />
       </div>
 
@@ -224,7 +227,7 @@ export function HomeClient() {
       </div>
 
       {/* Act IV · Featured Exoplanet Projects with Scroll Drift */}
-      <section ref={projectsRef} className="cv-section mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <section id="featured-systems" ref={projectsRef} className="cv-section scroll-mt-16 mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <ScrollReveal>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <motion.div style={reduced ? undefined : { x: projectsHeaderX }}>
@@ -237,10 +240,11 @@ export function HomeClient() {
             </motion.div>
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 font-mono text-xs font-semibold text-accent hover:bg-accent/15 dark:border-sky/30 dark:bg-sky/10 dark:text-sky"
+              className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 font-mono text-xs font-semibold text-accent hover:bg-accent/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-sky/30 dark:bg-sky/10 dark:text-sky"
             >
-              View all + architectures
-              <FiArrowUpRight className="h-3.5 w-3.5" />
+              <span>Projects</span>
+              <span className="text-[10.5px] opacity-70">· Case Studies</span>
+              <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </ScrollReveal>
@@ -250,7 +254,7 @@ export function HomeClient() {
             const meta = PROJECT_COSMIC_META[idx % PROJECT_COSMIC_META.length];
             return (
               <ScrollReveal key={project.id} delay={idx * 0.06} className="h-full">
-                <Link href={`/projects?open=${project.id}`} className="block h-full">
+                <Link href={`/projects?open=${project.id}`} className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-3xl">
                   <CosmicProjectCard
                     title={project.title}
                     subtitle={project.category}
@@ -264,7 +268,7 @@ export function HomeClient() {
                     }
                     footer={
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink/80 group-hover:text-accent dark:text-slate-200 dark:group-hover:text-sky">
-                        Explore case study &amp; architecture
+                        Projects · Case Study
                         <FiArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     }
@@ -276,126 +280,13 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Moved Left-Section Galaxy Cards at the Bottom of the Home Page */}
-      <section className="cv-section mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        <ScrollReveal>
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <p className="font-mono text-xs uppercase tracking-widest text-accent dark:text-sky">
-              * Deep-Space Highlights &amp; Subspace Dock
-            </p>
-          </div>
-
-          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Git History Orbit Portal */}
-            <motion.div
-              animate={isPlayful ? { rotate: 0.9 } : { rotate: 0 }}
-              whileHover={reduced ? undefined : { scale: 1.02, rotate: 0 }}
-              className="flex"
-            >
-              <Link
-                href="/experience"
-                className="sticker-shadow flex w-full items-center gap-3.5 rounded-2xl border border-emerald-400/45 bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-500 p-5 text-white transition-shadow hover:shadow-lg"
-              >
-                <SunEmblem className="h-9 w-9 shrink-0" />
-                <div>
-                  <div className="font-mono text-xs font-bold">Orbit_Commit_Log</div>
-                  <div className="mt-0.5 font-mono text-[11px] opacity-90">
-                    KPMG · Cognizant History →
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-
-            {/* Story Chapters & Craft Portal */}
-            <motion.div
-              animate={isPlayful ? { rotate: -0.9 } : { rotate: 0 }}
-              whileHover={reduced ? undefined : { scale: 1.02, rotate: 0 }}
-              className="flex"
-            >
-              <Link
-                href="/about"
-                className="sticker-shadow flex w-full items-center gap-3.5 rounded-2xl border border-pink-400/45 bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-500 p-5 text-white transition-shadow hover:shadow-lg"
-              >
-                <StarEmblem className="h-9 w-9 shrink-0" color="#fef08a" />
-                <div>
-                  <div className="font-mono text-xs font-bold">Origin_Chapters</div>
-                  <div className="mt-0.5 font-mono text-[11px] opacity-90">
-                    Scaler Streak &amp; Journey →
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-
-            {/* Selected Works Exoplanet Portal */}
-            <motion.div
-              animate={isPlayful ? { rotate: 0.8 } : { rotate: 0 }}
-              whileHover={reduced ? undefined : { scale: 1.02, rotate: 0 }}
-              className="flex"
-            >
-              <Link
-                href="/projects"
-                className="sticker-shadow flex w-full items-center gap-3.5 rounded-2xl border border-sky/45 bg-gradient-to-br from-sky-400 via-accent to-purple-600 p-5 text-white transition-shadow hover:shadow-lg"
-              >
-                <PlanetEmblem
-                  className="h-10 w-10 shrink-0"
-                  from="#fbbf24"
-                  to="#ff6b4a"
-                  ringColor="#ffffff"
-                />
-                <div>
-                  <div className="font-mono text-xs font-bold">Selected_Works</div>
-                  <div className="mt-0.5 font-mono text-[11px] opacity-90">
-                    4 Planetary Systems →
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-
-            {/* Subspace Beacon AirDrop Card */}
-            {!airdropDismissed ? (
-              <motion.div
-                animate={isPlayful ? { rotate: -0.8 } : { rotate: 0 }}
-                whileHover={reduced ? undefined : { rotate: 0, y: -2 }}
-                className="sticker-shadow flex flex-col justify-between overflow-hidden rounded-2xl border border-coral/40 bg-white dark:border-coral/40 dark:bg-obsidian-elevated"
-              >
-                <div className="bg-gradient-to-r from-coral via-berry to-sunny px-4 py-3 text-white">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider">
-                    Subspace Signal · Connect
-                  </div>
-                  <div className="mt-0.5 text-sm font-semibold">Let&apos;s build together!</div>
-                </div>
-                <div className="grid grid-cols-2 divide-x divide-black/10 font-mono text-[11px] dark:divide-white/10">
-                  <button
-                    type="button"
-                    onClick={() => setAirdropDismissed(true)}
-                    className="py-2.5 text-black/60 hover:bg-black/5 dark:text-white/60 dark:hover:bg-white/5"
-                  >
-                    Decline
-                  </button>
-                  <Link
-                    href="/contact"
-                    className="flex items-center justify-center gap-1 py-2.5 font-semibold text-accent hover:bg-accent/10 dark:text-sky"
-                  >
-                    <FiCheck className="h-3 w-3" />
-                    Accept
-                  </Link>
-                </div>
-              </motion.div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAirdropDismissed(false)}
-                className="rounded-2xl border border-dashed border-coral/40 p-5 font-mono text-xs text-coral hover:bg-coral/5"
-              >
-                Restore Subspace Signal ↺
-              </button>
-            )}
-          </div>
-        </ScrollReveal>
-      </section>
+      {/* Next Stop Planet Card above the Quote */}
+      <NextStopCard currentRoute="/" className="pt-10" />
 
       {/* Random Inspirational Code & Space Quote */}
-      <QuoteSection />
+      <div id="cosmic-quote" className="scroll-mt-16">
+        <QuoteSection />
+      </div>
     </div>
   );
 }

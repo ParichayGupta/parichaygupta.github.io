@@ -35,6 +35,14 @@ import {
 import { TbSql, TbTopologyStar3, TbArrowsSplit2, TbApi, TbBinaryTree2 } from 'react-icons/tb';
 import { PROFILE, type SkillCategoryId, type SkillElement } from '@/data/profile';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
+
+const SKILLS_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'skills-overview', label: 'Overview' },
+  { id: 'periodic-table', label: 'Elements' },
+  { id: 'next-stop', label: 'Next Stop' },
+];
 import {
   SunEmblem,
   PlanetEmblem,
@@ -165,8 +173,9 @@ export function SkillsClient() {
 
   return (
     <div className="bg-notebook-grid">
+      <TrajectoryRail sections={SKILLS_TRAJECTORY} />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
+        <div id="skills-overview" className="scroll-mt-16">
           <p className="font-mono text-xs uppercase tracking-widest text-coral dark:text-sunny">
             * Galaxy Periodic Table of Engineering Elements
           </p>
@@ -200,7 +209,7 @@ export function SkillsClient() {
           })}
         </div>
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
+        <div id="periodic-table" className="scroll-mt-16 mt-8 grid items-start gap-8 lg:grid-cols-12">
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6 lg:col-span-8">
             {visibleElements.map((el, idx) => {
               const elSym = fallbackSymbol(el);
@@ -356,6 +365,8 @@ export function SkillsClient() {
           </aside>
         </div>
       </div>
+
+      <NextStopCard currentRoute="/skills" />
     </div>
   );
 }

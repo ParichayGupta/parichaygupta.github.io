@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { FiAperture } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { PlanetEmblem, NebulaEmblem, StarEmblem } from '@/components/GalaxyEmblems';
 
@@ -25,7 +27,7 @@ export function Footer() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_90%_at_15%_50%,rgba(91,75,255,0.08),transparent_65%),radial-gradient(ellipse_50%_90%_at_85%_50%,rgba(56,189,248,0.09),transparent_65%)] dark:bg-[radial-gradient(ellipse_55%_90%_at_15%_50%,rgba(139,124,255,0.16),transparent_65%),radial-gradient(ellipse_50%_90%_at_85%_50%,rgba(236,72,153,0.12),transparent_65%)]"
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 py-9 sm:px-6">
+      <div className="relative mx-auto max-w-6xl px-4 pt-9 pb-28 sm:px-6 sm:pb-28">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           {/* Cosmic Signature Block */}
           <div className="flex items-center gap-4">
@@ -54,15 +56,25 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Tech Orbit Signature & Copyright (No Links) */}
+          {/* Tech Orbit Signature, Copyright & Small Galaxy Wall Portal Icon */}
           <div className="flex flex-col items-start gap-2 sm:items-end">
             <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/85 px-3.5 py-1 font-mono text-[11px] text-black/70 shadow-2xs dark:border-white/12 dark:bg-white/5 dark:text-slate-200/80">
               <span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
               {PROFILE.headlineSubtitle}
             </span>
-            <p className="font-mono text-xs text-black/60 dark:text-white/60">
-              &copy; {year} {PROFILE.name}. All rights reserved.
-            </p>
+            <div className="flex items-center gap-2.5">
+              <p className="font-mono text-xs text-black/60 dark:text-white/60">
+                &copy; {year} {PROFILE.name}. All rights reserved.
+              </p>
+              <Link
+                href="/explore"
+                aria-label="Galaxy Wall"
+                title="Galaxy Wall · Typographic Navigator"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-black/12 bg-white/90 text-black/60 transition-colors hover:border-coral hover:text-coral focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/15 dark:bg-white/10 dark:text-white/65 dark:hover:border-sky dark:hover:text-sky"
+              >
+                <FiAperture className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

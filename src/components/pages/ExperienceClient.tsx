@@ -6,7 +6,19 @@ import { FiGitBranch, FiAward } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
 import { SunEmblem, PlanetEmblem, NebulaEmblem } from '@/components/GalaxyEmblems';
+
+const EXP_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'exp-overview', label: 'Overview' },
+  ...PROFILE.experience.map((job) => ({
+    id: `exp-${job.id}`,
+    label: job.company.split(' ')[0],
+  })),
+  { id: 'exp-education', label: 'Education' },
+  { id: 'next-stop', label: 'Next Stop' },
+];
 
 interface CommitColorTheme {
   badge: string;
@@ -38,8 +50,9 @@ export function ExperienceClient() {
 
   return (
     <div className="bg-notebook-grid">
+      <TrajectoryRail sections={EXP_TRAJECTORY} />
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
+        <div id="exp-overview" className="scroll-mt-16">
           <p className="font-mono text-xs uppercase tracking-widest text-mint">
             * git log --stat --graph
           </p>
@@ -111,7 +124,8 @@ export function ExperienceClient() {
               return (
                 <ScrollReveal key={job.id} delay={idx * 0.06}>
                   <article
-                    className={`sticker-shadow relative rounded-3xl border bg-white p-5 sm:p-7 dark:bg-obsidian-elevated ${c.border}`}
+                    id={`exp-${job.id}`}
+                    className={`sticker-shadow scroll-mt-16 relative rounded-3xl border bg-white p-5 sm:p-7 dark:bg-obsidian-elevated ${c.border}`}
                   >
                     <span
                       aria-hidden="true"
@@ -184,7 +198,10 @@ export function ExperienceClient() {
             })}
 
             <ScrollReveal delay={0.1}>
-              <article className="sticker-shadow relative rounded-3xl border border-sunny/40 bg-white p-5 sm:p-7 dark:border-sunny/30 dark:bg-obsidian-elevated">
+              <article
+                id="exp-education"
+                className="sticker-shadow scroll-mt-16 relative rounded-3xl border border-sunny/40 bg-white p-5 sm:p-7 dark:border-sunny/30 dark:bg-obsidian-elevated"
+              >
                 <span
                   aria-hidden="true"
                   className="absolute top-6 -left-[34px] flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm sm:-left-[44px] dark:bg-obsidian"
@@ -223,6 +240,8 @@ export function ExperienceClient() {
           </div>
         </div>
       </div>
+
+      <NextStopCard currentRoute="/experience" />
     </div>
   );
 }
