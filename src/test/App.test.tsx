@@ -12,6 +12,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { CosmicOrbitTimeline } from '@/components/CosmicOrbitTimeline';
 import { QuoteSection } from '@/components/QuoteSection';
 import { NextStopCard } from '@/components/NextStopCard';
+import { SkillConstellation } from '@/components/SkillConstellation';
 import Loading from '@/app/loading';
 import { QUOTES } from '@/data/quotes';
 
@@ -321,5 +322,36 @@ describe('Portfolio Next.js App', () => {
 
     render(<Loading />);
     expect(screen.queryByText(/Entering next orbit\.\.\./i)).not.toBeInTheDocument();
+  });
+
+  it('renders category-clustered SkillConstellation with legend and interactive usage links', () => {
+    render(
+      <ThemeProvider>
+        <SkillConstellation />
+      </ThemeProvider>
+    );
+
+    expect(screen.getByText(/^Languages$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Architecture$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Data & Cache$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Cloud$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^DevOps & AI$/i)).toBeInTheDocument();
+
+    expect(screen.getByText(/Bigger = used more/i)).toBeInTheDocument();
+    expect(screen.getByText(/Color = category/i)).toBeInTheDocument();
+    expect(screen.getByText(/Line = used together/i)).toBeInTheDocument();
+
+    const kafkaStar = screen.getByRole('button', { name: /Apache Kafka/i });
+    fireEvent.click(kafkaStar);
+
+    expect(screen.getByRole('link', { name: /Cognizant/i })).toHaveAttribute(
+      'href',
+      '/experience#exp-cognizant'
+    );
+    expect(screen.getByRole('link', { name: /High-Throughput Event-Driven/i })).toHaveAttribute(
+      'href',
+      '/projects?open=event-driven-core-platform'
+    );
+    expect(screen.getByRole('button', { name: /DynamoDB/i }).className).toContain('opacity-16');
   });
 });

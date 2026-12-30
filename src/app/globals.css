@@ -373,6 +373,34 @@
   animation: star-binary-orbit 7.5s linear infinite;
 }
 
+@keyframes astro-star-twinkle {
+  0%,
+  100% {
+    opacity: var(--tw-lo, 0.72);
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: var(--tw-hi, 1);
+    transform: scale(1.05);
+  }
+}
+
+.animate-astro-twinkle {
+  animation: astro-star-twinkle var(--tw-dur, 4.8s) ease-in-out var(--tw-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-astro-twinkle,
+  .animate-star-beam,
+  .animate-star-pulse-a,
+  .animate-star-pulse-b,
+  .animate-star-nova,
+  .animate-star-plasma,
+  .animate-star-binary {
+    animation: none !important;
+  }
+}
+
 @keyframes minimal-fade-in {
   from {
     opacity: 0;
