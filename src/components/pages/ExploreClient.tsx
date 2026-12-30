@@ -231,20 +231,15 @@ export function ExploreClient() {
 
   return (
     <div className="bg-notebook-grid">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-[1100px] space-y-14 px-4 py-14 sm:space-y-24 sm:px-6 sm:py-24">
         {/* Top Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-berry dark:text-sky">
-              <FiCompass className="h-3.5 w-3.5 text-coral dark:text-sunny" />
-              <span>* Galaxy Typographic Wall · Interactive Navigator</span>
-            </p>
-            <h1 className="mt-2 font-script text-5xl font-bold tracking-tight text-ink sm:text-6xl dark:text-chalk">
+            <h1 className="font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl dark:text-chalk">
               Universe Typographic Wall
             </h1>
-            <p className="mt-2 max-w-2xl font-mono text-xs leading-relaxed text-black/65 sm:text-sm dark:text-white/65">
-              Click any highlighted decoded element embedded in the cosmic glyph wall to warp
-              directly to any page across the portfolio.
+            <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-black/70 dark:text-white/70">
+              Click any highlighted element in the wall below to jump to a page across the site.
             </p>
           </div>
 
@@ -390,7 +385,7 @@ export function ExploreClient() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 md:col-span-7 lg:grid-cols-3">
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 md:col-span-7 lg:grid-cols-3">
             {DESTINATIONS.map((dest) => {
               const Icon = EMBLEM_COMPONENTS[dest.emblem];
               const isCurrent = dest.id === hoveredDestId;

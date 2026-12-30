@@ -12,7 +12,6 @@ import {
   FiUser,
   FiMail,
   FiSun,
-  FiBriefcase,
   FiCopy,
   FiExternalLink,
   FiFileText,
@@ -26,6 +25,7 @@ interface CommandAction {
   id: string;
   group: 'Navigate' | 'Actions' | 'External';
   label: string;
+  subtitle?: string;
   icon: ComponentType<{ className?: string }>;
   run: (event?: KeyboardEvent | React.MouseEvent<HTMLElement>) => void | Promise<void>;
   keepOpen?: boolean;
@@ -38,7 +38,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
-  const { theme, toggleTheme, toggleRecruiterMode, setRecruiterMode } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -47,26 +47,19 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const actions = useMemo<CommandAction[]>(
     () => [
-      { id: 'nav-home', group: 'Navigate', label: 'Home', icon: FiHome, run: () => router.push('/') },
-      { id: 'nav-explore', group: 'Navigate', label: 'Galaxy Typographic Wall', icon: FiCompass, run: () => router.push('/explore') },
-      { id: 'nav-skills', group: 'Navigate', label: 'Skills Periodic Table', icon: FiCpu, run: () => router.push('/skills') },
-      { id: 'nav-exp', group: 'Navigate', label: 'Experience Git Log', icon: FiTerminal, run: () => router.push('/experience') },
-      { id: 'nav-proj', group: 'Navigate', label: 'Projects & Architectures', icon: FiLayers, run: () => router.push('/projects') },
-      { id: 'nav-about', group: 'Navigate', label: 'About Chapters', icon: FiUser, run: () => router.push('/about') },
-      { id: 'nav-contact', group: 'Navigate', label: 'Contact & Socials', icon: FiMail, run: () => router.push('/contact') },
+      { id: 'nav-home', group: 'Navigate', label: 'Home', subtitle: 'Overview', icon: FiHome, run: () => router.push('/') },
+      { id: 'nav-skills', group: 'Navigate', label: 'Skills', subtitle: 'Periodic Table', icon: FiCpu, run: () => router.push('/skills') },
+      { id: 'nav-exp', group: 'Navigate', label: 'Experience', subtitle: 'Commit History', icon: FiTerminal, run: () => router.push('/experience') },
+      { id: 'nav-proj', group: 'Navigate', label: 'Projects', subtitle: 'Case Studies', icon: FiLayers, run: () => router.push('/projects') },
+      { id: 'nav-about', group: 'Navigate', label: 'About', subtitle: 'Background', icon: FiUser, run: () => router.push('/about') },
+      { id: 'nav-contact', group: 'Navigate', label: 'Contact', subtitle: 'Get in Touch', icon: FiMail, run: () => router.push('/contact') },
+      { id: 'nav-explore', group: 'Navigate', label: 'Galaxy Wall', subtitle: 'Typographic Navigator', icon: FiCompass, run: () => router.push('/explore') },
       {
         id: 'act-theme',
         group: 'Actions',
         label: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`,
         icon: FiSun,
         run: (e) => toggleTheme(e),
-      },
-      {
-        id: 'act-recruiter',
-        group: 'Actions',
-        label: 'Toggle Recruiter Mode (Static Summary)',
-        icon: FiBriefcase,
-        run: () => toggleRecruiterMode(),
       },
       {
         id: 'act-copy-email',
@@ -108,14 +101,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         },
       },
     ],
-    [router, theme, toggleTheme, toggleRecruiterMode]
+    [router, theme, toggleTheme]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return actions;
     return actions.filter(
-      (a) => a.label.toLowerCase().includes(q) || a.group.toLowerCase().includes(q)
+      (a) =>
+        a.label.toLowerCase().includes(q) ||
+        (a.subtitle && a.subtitle.toLowerCase().includes(q)) ||
+        a.group.toLowerCase().includes(q)
     );
   }, [actions, query]);
 
@@ -146,14 +142,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       } else if (e.key === 'Enter' && filtered[activeIndex]) {
         e.preventDefault();
         const item = filtered[activeIndex];
-        if (item.group === 'Navigate') setRecruiterMode(false);
         item.run(e);
         if (!item.keepOpen) onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, filtered, activeIndex, onClose, setRecruiterMode]);
+  }, [open, filtered, activeIndex, onClose]);
 
   return (
     <AnimatePresence>
@@ -185,7 +180,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search galaxy routes, skills, or actions..."
+                placeholder="Search pages, links, or actions..."
                 className="w-full bg-transparent text-sm text-ink placeholder:text-black/40 focus:outline-none dark:text-chalk dark:placeholder:text-white/40"
               />
               <kbd className="rounded border border-black/12 px-1.5 py-0.5 font-mono text-[10px] text-black/55 dark:border-white/15 dark:text-white/55">
@@ -208,7 +203,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       type="button"
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={(e) => {
-                        if (item.group === 'Navigate') setRecruiterMode(false);
                         item.run(e);
                         if (!item.keepOpen) onClose();
                       }}
@@ -220,10 +214,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     >
                       <span className="flex items-center gap-3">
                         <Icon className="h-4 w-4 shrink-0" />
-                        <span>
-                          {item.id === 'act-copy-email' && copied
-                            ? 'Copied email to clipboard!'
-                            : item.label}
+                        <span className="flex items-baseline gap-2">
+                          <span className="font-medium">
+                            {item.id === 'act-copy-email' && copied
+                              ? 'Copied email to clipboard!'
+                              : item.label}
+                          </span>
+                          {item.subtitle && (
+                            <span className="font-mono text-[11px] opacity-60">
+                              · {item.subtitle}
+                            </span>
+                          )}
                         </span>
                       </span>
                       <span className="font-mono text-[11px] opacity-55">{item.group}</span>

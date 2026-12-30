@@ -1,15 +1,17 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AppShell } from '@/components/AppShell';
 import { HomeClient } from '@/components/pages/HomeClient';
 import { SkillsClient } from '@/components/pages/SkillsClient';
+import { ExperienceClient } from '@/components/pages/ExperienceClient';
+import { AboutClient } from '@/components/pages/AboutClient';
 import { ContactClient } from '@/components/pages/ContactClient';
 import { NotFoundClient } from '@/components/pages/NotFoundClient';
 import { ExploreClient } from '@/components/pages/ExploreClient';
 import { MinimalClient } from '@/components/pages/MinimalClient';
 import { MinimalShell } from '@/components/MinimalShell';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { CosmicOrbitTimeline } from '@/components/CosmicOrbitTimeline';
+import { FirstVisitOrbitLoader } from '@/components/FirstVisitOrbitLoader';
 import { QuoteSection } from '@/components/QuoteSection';
 import { QUOTES } from '@/data/quotes';
 
@@ -21,7 +23,12 @@ describe('Portfolio Next.js App', () => {
     document.documentElement.classList.remove('dark');
   });
 
-  it('renders Home with Parichay Gupta and toggles Recruiter Mode', async () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('renders decluttered Home story without Recruiter Mode and with single-occurrence facts', async () => {
     render(
       <AppShell>
         <HomeClient />
@@ -30,6 +37,11 @@ describe('Portfolio Next.js App', () => {
 
     expect(
       await screen.findByRole('heading', { name: /Parichay Gupta/i })
+    ).toBeInTheDocument();
+
+    expect(screen.getByText(/^Full Stack Engineer$/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/I build apps that stay fast when lots of people use them\./i)
     ).toBeInTheDocument();
 
     expect(
@@ -45,9 +57,33 @@ describe('Portfolio Next.js App', () => {
     });
     expect(window.sessionStorage.getItem('pg_home_button_hints_seen')).toBe('1');
 
-    expect(
-      screen.getByRole('heading', { name: /From Indore Classrooms to/i })
-    ).toBeInTheDocument();
+    // Recruiter Mode removed because /minimal exists
+    expect(screen.queryByRole('button', { name: /Recruiter Mode/i })).not.toBeInTheDocument();
+
+    // Story chapters and 3 stat cards + 3 featured project cards + CTAs
+    expect(screen.getByRole('heading', { name: /What I can do/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /All skills/i })).toHaveAttribute('href', '/skills');
+
+    expect(screen.getByRole('heading', { name: /Where I've been/i })).toBeInTheDocument();
+    expect(screen.getByText(/College in Indore/i)).toBeInTheDocument();
+    expect(screen.getByText(/480\+ problems solved/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /My experience/i })).toHaveAttribute(
+      'href',
+      '/experience'
+    );
+
+    expect(screen.getByRole('heading', { name: /What I built/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /All projects/i })).toHaveAttribute(
+      'href',
+      '/projects'
+    );
+
+    expect(screen.getByRole('heading', { name: /Say hello/i })).toBeInTheDocument();
+
+    // Removed Home clutter should be absent
+    expect(screen.queryByText(/Deep-Space Highlights/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Flight Log/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Next: /i)).not.toBeInTheDocument();
 
     const footer = document.querySelector('footer');
     expect(footer).toBeInTheDocument();
@@ -58,15 +94,6 @@ describe('Portfolio Next.js App', () => {
     if (scatterTarget) {
       fireEvent.click(scatterTarget);
     }
-
-    const recruiterBtn = screen.getByRole('button', { name: /Recruiter Mode/i });
-    fireEvent.click(recruiterBtn);
-
-    expect(screen.getByText(/Recruiter Quick View/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Download Resume/i })).toHaveAttribute(
-      'href',
-      '/resume.pdf'
-    );
   });
 
   it('toggles dark/light theme and persists to localStorage', async () => {
@@ -97,13 +124,39 @@ describe('Portfolio Next.js App', () => {
       expect(screen.getByRole('heading', { name: /Apache Kafka/i })).toBeInTheDocument();
     });
     expect(screen.getByText(/0 message loss during peak spikes/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Next: Experience/i })).toHaveAttribute(
+      'href',
+      '/experience'
+    );
   });
 
-  it('validates and submits contact form successfully', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
+  it('shows email fallback when VITE_API_URL is unset and submits contact form when configured', async () => {
+    vi.stubEnv('VITE_API_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_API_URL', '');
+
+    const { unmount } = render(
+      <AppShell>
+        <ContactClient />
+      </AppShell>
+    );
+
+    expect(await screen.findByRole('heading', { name: /^Contact$/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Facebook/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/POST http:\/\/localhost/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Send Message/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Email parichaygupta93@gmail\.com/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('mailto:parichaygupta93@gmail.com')
+    );
+    expect(screen.getByRole('link', { name: /Next: Home/i })).toHaveAttribute('href', '/');
+    unmount();
+
+    vi.stubEnv('VITE_API_URL', 'https://api.example.com');
+    const fetchSpy = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ status: 'accepted' }),
-    }) as unknown as typeof fetch;
+    });
+    vi.stubGlobal('fetch', fetchSpy);
 
     render(
       <AppShell>
@@ -127,6 +180,47 @@ describe('Portfolio Next.js App', () => {
         expect(screen.getByText(/Message dispatched!/i)).toBeInTheDocument();
       },
       { timeout: 3000 }
+    );
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://api.example.com/api/contact',
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
+
+  it('renders Experience and About with single-occurrence details and plain Next links', async () => {
+    const { unmount } = render(
+      <AppShell>
+        <ExperienceClient />
+      </AppShell>
+    );
+
+    expect(await screen.findByRole('heading', { name: /^Experience$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Next: Projects/i })).toHaveAttribute(
+      'href',
+      '/projects'
+    );
+    unmount();
+
+    render(
+      <AppShell>
+        <AboutClient />
+      </AppShell>
+    );
+
+    expect(await screen.findByRole('heading', { name: /^About$/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Chapter Index/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tracking chapter/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /KPMG/i })).toHaveAttribute(
+      'href',
+      '/experience#exp-kpmg'
+    );
+    expect(screen.getByRole('link', { name: /Cognizant/i })).toHaveAttribute(
+      'href',
+      '/experience#exp-cognizant'
+    );
+    expect(screen.getByRole('link', { name: /Next: Contact/i })).toHaveAttribute(
+      'href',
+      '/contact'
     );
   });
 
@@ -189,6 +283,7 @@ describe('Portfolio Next.js App', () => {
   });
 
   it('renders minimal blueprint portfolio with tabs, sky toggle, theme switch, and contact form', async () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.example.com');
     const fetchSpy = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ status: 'ok' }),
@@ -257,34 +352,31 @@ describe('Portfolio Next.js App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders interactive CosmicOrbitTimeline and non-repeating QuoteSection from 30 quotes', async () => {
+  it('shows Entering next orbit loader on first visit only and non-repeating QuoteSection from 30 quotes', async () => {
+    window.sessionStorage.removeItem('pg_boot_seen');
+    window.sessionStorage.removeItem('pg_orbit_entered');
+
+    const { rerender } = render(<FirstVisitOrbitLoader />);
+    expect(screen.getByText(/Entering next orbit\.\.\./i)).toBeInTheDocument();
+    expect(window.sessionStorage.getItem('pg_orbit_entered')).toBe('1');
+
+    rerender(<QuoteSection />);
+
     expect(QUOTES).toHaveLength(30);
     expect(new Set(QUOTES).size).toBe(30);
 
     window.localStorage.setItem('pg_last_quote_idx', '0');
 
-    render(
-      <div>
-        <CosmicOrbitTimeline />
-        <QuoteSection />
-      </div>
-    );
-
-    expect(
-      screen.getByRole('heading', { name: /Engineering Milestones & Capabilities/i })
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /High-Throughput Core APIs/i }));
-    expect(
-      screen.getByRole('heading', { name: /Event-Driven Microservices & Distributed Caching/i })
-    ).toBeInTheDocument();
+    render(<QuoteSection />);
 
     await waitFor(() => {
       const nextIdx = window.localStorage.getItem('pg_last_quote_idx');
       expect(nextIdx).not.toBeNull();
       expect(nextIdx).not.toBe('0');
-      const rendered = screen.getByTestId('home-cosmic-quote').textContent || '';
-      expect(rendered).toContain(QUOTES[Number(nextIdx)]);
+      const quotesRendered = screen.getAllByTestId('home-cosmic-quote');
+      expect(quotesRendered[quotesRendered.length - 1].textContent || '').toContain(
+        QUOTES[Number(nextIdx)]
+      );
     });
   });
 });

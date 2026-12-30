@@ -11,11 +11,18 @@ import {
   type ProjectItem,
 } from '@/data/profile';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { TrajectoryRail } from '@/components/TrajectoryRail';
+import { NextStopCard } from '@/components/NextStopCard';
 import {
   CosmicProjectCard,
   type CosmicAccent,
   type CosmicCelestial,
 } from '@/components/CosmicProjectCard';
+
+const PROJECTS_SECTIONS = [
+  { id: 'projects-overview', label: 'Overview' },
+  { id: 'projects-grid', label: 'Projects' },
+];
 
 type ProjectFilter = 'All' | ProjectCategory;
 
@@ -113,21 +120,18 @@ export function ProjectsClient() {
 
   return (
     <div className="bg-notebook-grid">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-berry dark:text-sky">
-            * Case Studies &amp; System Architectures
-          </p>
-          <h1 className="mt-2 font-script text-5xl font-bold tracking-tight text-ink sm:text-6xl dark:text-chalk">
-            Projects &amp; System Architectures
+      <TrajectoryRail sections={PROJECTS_SECTIONS} />
+      <div className="mx-auto max-w-[1100px] space-y-14 px-4 py-14 sm:space-y-24 sm:px-6 sm:py-24">
+        <section id="projects-overview">
+          <h1 className="font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl dark:text-chalk">
+            Projects
           </h1>
-          <p className="mt-3 max-w-2xl font-mono text-xs leading-relaxed text-black/65 sm:text-sm dark:text-white/65">
-            Filterable projects and enterprise systems documented strictly from the resume. Select
-            any card to expand its Problem → Solution → Impact breakdown and architecture flow.
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-black/70 dark:text-white/70">
+            Systems and applications built across backend services, frontend interfaces, and
+            enterprise tools. Select any card to view the problem, solution, and impact.
           </p>
-        </div>
 
-        <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2">
           {FILTERS.map((cat) => {
             const active = filter === cat;
             return (
@@ -146,8 +150,9 @@ export function ProjectsClient() {
             );
           })}
         </div>
+        </section>
 
-        <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2">
+        <section id="projects-grid" className="grid items-stretch gap-6 md:grid-cols-2">
           {filtered.map((project, idx) => {
             const st = PROJECT_STYLES[idx % PROJECT_STYLES.length];
             return (
@@ -173,7 +178,7 @@ export function ProjectsClient() {
               />
             );
           })}
-        </div>
+        </section>
 
         <AnimatePresence>
           {selected && (
@@ -260,6 +265,8 @@ export function ProjectsClient() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <NextStopCard currentRoute="/projects" />
       </div>
     </div>
   );

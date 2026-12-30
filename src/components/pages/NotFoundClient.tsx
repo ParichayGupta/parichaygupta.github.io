@@ -20,7 +20,7 @@ export function NotFoundClient() {
 
   return (
     <div className="bg-notebook-grid">
-      <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+      <div className="mx-auto flex min-h-[70vh] max-w-[1100px] flex-col items-center justify-center px-4 py-14 text-center sm:px-6 sm:py-24">
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -37,7 +37,7 @@ export function NotFoundClient() {
               HTTP 404 · EventHorizon · RouteNotFoundException
             </div>
 
-            <h1 className="mt-4 font-script text-7xl font-bold tracking-tight text-ink sm:text-8xl dark:text-chalk">
+            <h1 className="mt-4 font-serif text-7xl font-bold tracking-tight text-ink sm:text-8xl dark:text-chalk">
               <span className="bg-gradient-to-r from-coral via-berry to-sky bg-clip-text text-transparent">
                 404
               </span>
@@ -62,7 +62,7 @@ export function NotFoundClient() {
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral via-berry to-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm"
               >
                 <FiHome className="h-4 w-4" />
-                Return Home
+                Home
               </MagneticButton>
               <button
                 type="button"

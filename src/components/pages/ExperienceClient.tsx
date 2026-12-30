@@ -5,7 +5,8 @@ import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
 import { FiGitBranch, FiAward } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { ScrollReveal } from '@/components/ScrollReveal';
-import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { NextStopCard } from '@/components/NextStopCard';
+import { TrajectoryRail, type TrajectorySection } from '@/components/TrajectoryRail';
 import { SunEmblem, PlanetEmblem, NebulaEmblem } from '@/components/GalaxyEmblems';
 
 interface CommitColorTheme {
@@ -27,6 +28,16 @@ const COMMIT_COLORS: CommitColorTheme[] = [
   },
 ];
 
+const EXP_TRAJECTORY: readonly TrajectorySection[] = [
+  { id: 'exp-overview', label: 'Overview' },
+  ...PROFILE.experience.map((job) => ({
+    id: `exp-${job.id}`,
+    label: job.company.split(' ')[0],
+  })),
+  { id: 'exp-education', label: 'Education' },
+  { id: 'next-stop', label: 'Next' },
+];
+
 export function ExperienceClient() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -38,27 +49,20 @@ export function ExperienceClient() {
 
   return (
     <div className="bg-notebook-grid">
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-mint">
-            * git log --stat --graph
-          </p>
-          <h1 className="mt-2 font-script text-5xl font-bold tracking-tight text-ink sm:text-6xl dark:text-chalk">
-            Experience Commit History
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-            <p className="max-w-2xl font-mono text-xs leading-relaxed text-black/65 sm:text-sm dark:text-white/65">
-              {PROFILE.yearsExperience} years of backend &amp; full-stack engineering rendered as a
-              colorful git commit stream—each role is a commit and every shipped outcome is a green
-              diff line.
-            </p>
-            <div className="rounded-2xl border border-sky/30 bg-white/90 px-3.5 py-1.5 dark:bg-obsidian-elevated/90">
-              <CosmicBarLoader size="sm" label="Orbital log synchronized" />
-            </div>
-          </div>
-        </div>
+      <TrajectoryRail sections={EXP_TRAJECTORY} />
 
-        <div ref={timelineRef} className="relative mt-12 pl-8 sm:pl-12">
+      <div className="mx-auto max-w-[1100px] space-y-14 px-4 py-14 sm:space-y-24 sm:px-6 sm:py-24">
+        <header id="exp-overview" className="scroll-mt-16">
+          <h1 className="font-serif text-4xl tracking-tight text-ink sm:text-5xl dark:text-chalk">
+            Experience
+          </h1>
+          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-black/70 dark:text-white/75">
+            {PROFILE.yearsExperience} years of backend and full-stack engineering shown as a git
+            commit history.
+          </p>
+        </header>
+
+        <div ref={timelineRef} className="relative pl-8 sm:pl-12">
           <div
             aria-hidden="true"
             className="absolute top-2 bottom-2 left-2.5 w-4 sm:left-4"
@@ -105,13 +109,14 @@ export function ExperienceClient() {
             </svg>
           </div>
 
-          <div className="space-y-10">
+          <div className="space-y-8">
             {PROFILE.experience.map((job, idx) => {
               const c = COMMIT_COLORS[idx % COMMIT_COLORS.length];
               return (
                 <ScrollReveal key={job.id} delay={idx * 0.06}>
                   <article
-                    className={`sticker-shadow relative rounded-3xl border bg-white p-5 sm:p-7 dark:bg-obsidian-elevated ${c.border}`}
+                    id={`exp-${job.id}`}
+                    className={`sticker-shadow scroll-mt-16 relative rounded-3xl border bg-white p-6 sm:p-8 dark:bg-obsidian-elevated ${c.border}`}
                   >
                     <span
                       aria-hidden="true"
@@ -126,7 +131,7 @@ export function ExperienceClient() {
 
                     <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                       <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${c.badge}`}>
-                        commit {job.commitHash}
+                        {job.commitHash}
                       </span>
                       <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${c.branch}`}>
                         <FiGitBranch className="h-3 w-3" />
@@ -135,33 +140,22 @@ export function ExperienceClient() {
                       <span className="ml-auto text-black/55 dark:text-white/55">{job.period}</span>
                     </div>
 
-                    <h2 className="mt-3 text-xl font-bold tracking-tight text-ink sm:text-2xl dark:text-chalk">
+                    <h2 className="mt-3 font-serif text-2xl tracking-tight text-ink sm:text-3xl dark:text-chalk">
                       {job.role} — {job.company}
                     </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-black/65 dark:text-white/65">
-                      {job.summary}
-                    </p>
 
                     <div className="mt-5 overflow-hidden rounded-2xl border border-mint/30 bg-emerald-500/[0.05] font-mono text-xs dark:border-mint/25 dark:bg-emerald-500/[0.08]">
-                      <div className="border-b border-mint/20 px-3.5 py-2 text-[11px] font-semibold text-emerald-800 dark:text-mint">
-                        diff --git a/{job.id}.impact b/{job.id}.impact
+                      <div className="border-b border-mint/20 px-4 py-2 text-[11px] font-semibold text-emerald-800 dark:text-mint">
+                        diff --git a/{job.id} b/{job.id}
                       </div>
                       <ul className="divide-y divide-mint/15">
                         {job.highlights.map((item, i) => (
-                          <li
-                            key={i}
-                            className="flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-start sm:justify-between"
-                          >
-                            <div className="flex items-start gap-2.5 text-ink/90 dark:text-chalk/90">
-                              <span className="shrink-0 font-bold text-emerald-600 dark:text-mint">
-                                +
-                              </span>
-                              <span className="font-sans text-xs leading-relaxed sm:text-sm">
-                                {item.text}
-                              </span>
-                            </div>
-                            <span className="ml-4 shrink-0 self-start rounded-full border border-mint/35 bg-mint/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 sm:ml-2 dark:text-mint">
-                              {item.metric}
+                          <li key={i} className="flex items-start gap-2.5 px-4 py-3 text-ink/90 dark:text-chalk/90">
+                            <span className="shrink-0 font-bold text-emerald-600 dark:text-mint">
+                              +
+                            </span>
+                            <span className="max-w-[65ch] font-sans text-sm leading-relaxed">
+                              {item.text}
                             </span>
                           </li>
                         ))}
@@ -184,7 +178,10 @@ export function ExperienceClient() {
             })}
 
             <ScrollReveal delay={0.1}>
-              <article className="sticker-shadow relative rounded-3xl border border-sunny/40 bg-white p-5 sm:p-7 dark:border-sunny/30 dark:bg-obsidian-elevated">
+              <article
+                id="exp-education"
+                className="sticker-shadow scroll-mt-16 relative rounded-3xl border border-sunny/40 bg-white p-6 sm:p-8 dark:border-sunny/30 dark:bg-obsidian-elevated"
+              >
                 <span
                   aria-hidden="true"
                   className="absolute top-6 -left-[34px] flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm sm:-left-[44px] dark:bg-obsidian"
@@ -194,35 +191,37 @@ export function ExperienceClient() {
 
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                   <span className="rounded-full border border-sunny/40 bg-sunny/20 px-2.5 py-0.5 font-semibold text-amber-800 dark:text-sunny">
-                    commit {PROFILE.education.commitHash}
+                    {PROFILE.education.commitHash}
                   </span>
                   <span className="rounded-full bg-berry/15 px-2.5 py-0.5 text-berry">
-                    origin-nebula · education
+                    education
                   </span>
                   <span className="ml-auto text-black/55 dark:text-white/55">
                     {PROFILE.education.period}
                   </span>
                 </div>
 
-                <h2 className="mt-3 text-xl font-bold text-ink dark:text-chalk">
+                <h2 className="mt-3 font-serif text-2xl tracking-tight text-ink sm:text-3xl dark:text-chalk">
                   {PROFILE.education.degree}
                 </h2>
-                <p className="mt-1 text-sm text-black/65 dark:text-white/65">
+                <p className="mt-1 max-w-[60ch] text-sm text-black/65 dark:text-white/65">
                   {PROFILE.education.institution} · {PROFILE.education.location}
                 </p>
 
                 <div className="mt-4 flex items-start gap-3 rounded-2xl border border-sunny/40 bg-gradient-to-r from-sunny/15 to-coral/10 p-4">
                   <FiAward className="mt-0.5 h-4 w-4 shrink-0 text-coral dark:text-sunny" />
-                  <div className="text-xs leading-relaxed text-ink/90 sm:text-sm dark:text-chalk/90">
+                  <p className="max-w-[60ch] text-sm leading-relaxed text-ink/90 dark:text-chalk/90">
                     <strong>{PROFILE.achievements[0].title}:</strong>{' '}
                     {PROFILE.achievements[0].description}
-                  </div>
+                  </p>
                 </div>
               </article>
             </ScrollReveal>
           </div>
         </div>
       </div>
+
+      <NextStopCard currentRoute="/experience" />
     </div>
   );
 }

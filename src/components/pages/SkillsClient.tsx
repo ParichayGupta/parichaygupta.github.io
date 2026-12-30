@@ -35,6 +35,8 @@ import {
 import { TbSql, TbTopologyStar3, TbArrowsSplit2, TbApi, TbBinaryTree2 } from 'react-icons/tb';
 import { PROFILE, type SkillCategoryId, type SkillElement } from '@/data/profile';
 import { CosmicBarLoader } from '@/components/SpaceWarpBars';
+import { TrajectoryRail } from '@/components/TrajectoryRail';
+import { NextStopCard } from '@/components/NextStopCard';
 import {
   SunEmblem,
   PlanetEmblem,
@@ -42,6 +44,11 @@ import {
   StarEmblem,
   MagnetosphereEmblem,
 } from '@/components/GalaxyEmblems';
+
+const SKILLS_SECTIONS = [
+  { id: 'skills-overview', label: 'Overview' },
+  { id: 'skills-table', label: 'Elements' },
+];
 
 type ElementCategory = NonNullable<SkillElement['category']>;
 
@@ -165,22 +172,18 @@ export function SkillsClient() {
 
   return (
     <div className="bg-notebook-grid">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-coral dark:text-sunny">
-            * Galaxy Periodic Table of Engineering Elements
-          </p>
-          <h1 className="mt-2 font-script text-5xl font-bold tracking-tight text-ink sm:text-6xl dark:text-chalk">
-            Cosmic Skills &amp; Stack Elements
+      <TrajectoryRail sections={SKILLS_SECTIONS} />
+      <div className="mx-auto max-w-[1100px] space-y-14 px-4 py-14 sm:space-y-24 sm:px-6 sm:py-24">
+        <section id="skills-overview">
+          <h1 className="font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl dark:text-chalk">
+            Skills
           </h1>
-          <p className="mt-3 max-w-2xl font-mono text-xs leading-relaxed text-black/65 sm:text-sm dark:text-white/65">
-            Each element is forged from verified skills on Parichay Gupta&apos;s resume—grouped into
-            solar cores, planetary databases, nebulae, and orbital tools. Tap any element to inspect
-            its orbit.
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-black/70 dark:text-white/70">
+            Every technology I use in production, grouped by role. Select an element to see where
+            it fits in my work and projects.
           </p>
-        </div>
 
-        <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2">
           {PROFILE.skillCategories.map((cat) => {
             const active = category === cat.id;
             return (
@@ -199,8 +202,9 @@ export function SkillsClient() {
             );
           })}
         </div>
+        </section>
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
+        <section id="skills-table" className="grid items-start gap-8 lg:grid-cols-12">
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6 lg:col-span-8">
             {visibleElements.map((el, idx) => {
               const elSym = fallbackSymbol(el);
@@ -354,7 +358,9 @@ export function SkillsClient() {
               </div>
             </div>
           </aside>
-        </div>
+        </section>
+
+        <NextStopCard currentRoute="/skills" />
       </div>
     </div>
   );

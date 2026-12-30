@@ -1,6 +1,10 @@
-export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
-).replace(/\/$/, '');
+export function getContactApiBase(): string {
+  return (process.env.VITE_API_URL || process.env.NEXT_PUBLIC_API_URL || '')
+    .trim()
+    .replace(/\/$/, '');
+}
+
+export const API_BASE = getContactApiBase();
 
 export interface ContactPayload {
   name: string;
@@ -34,7 +38,12 @@ export function validateContactForm({
 }
 
 export async function postContactMessage(payload: ContactPayload): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/contact`, {
+  const base = getContactApiBase();
+  if (!base) {
+    throw new Error('Contact form API is not configured.');
+  }
+
+  const res = await fetch(`${base}/api/contact`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

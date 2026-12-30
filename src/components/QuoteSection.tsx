@@ -22,7 +22,7 @@ const QUOTE_STARS = [
  * Picks a random quote index guaranteed not to repeat the previous visit's quote,
  * renders over a compact adaptive space starfield with an occasional shooting star.
  */
-export function QuoteSection() {
+export function QuoteSection({ className = '' }: { className?: string }) {
   const reduced = useReducedMotion();
   const [quote, setQuote] = useState<string | null>(null);
 
@@ -61,7 +61,7 @@ export function QuoteSection() {
   return (
     <section
       aria-label="Cosmic reflection quote"
-      className="mx-auto max-w-6xl px-4 pb-16 pt-2 sm:px-6"
+      className={`mx-auto max-w-[1100px] px-4 pb-16 pt-2 sm:px-6 ${className}`}
     >
       <div className="rounded-3xl bg-gradient-to-r from-indigo-500/45 via-fuchsia-500/40 to-cyan-400/45 p-[1.5px] shadow-md">
         <div className="relative overflow-hidden rounded-[22.5px] bg-gradient-to-r from-indigo-50/95 via-white to-sky-50/95 px-6 py-8 text-center sm:px-10 sm:py-10 dark:from-[#0c0a24] dark:via-[#151238] dark:to-[#0a1329]">
