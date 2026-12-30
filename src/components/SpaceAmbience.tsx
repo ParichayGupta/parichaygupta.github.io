@@ -264,26 +264,26 @@ export function SpaceAmbience() {
       style={{ contain: 'strict' }}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Ambient nebula clouds (pure GPU transform drift, zero scale thrashing) */}
+      {/* Soft dawn nebula in light mode, deep space nebula in dark mode (pure GPU transform drift) */}
       <div
-        className="bg-nebula-a absolute -top-32 -left-24 h-[460px] w-[520px] rounded-full opacity-50 will-change-transform dark:opacity-40"
+        className="bg-nebula-a absolute -top-32 -left-24 h-[520px] w-[580px] rounded-full opacity-65 will-change-transform dark:opacity-40"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 107, 74, 0.22) 0%, rgba(236, 72, 153, 0.14) 45%, transparent 72%)',
+            'radial-gradient(circle, rgba(255, 132, 86, 0.28) 0%, rgba(236, 72, 153, 0.16) 46%, transparent 72%)',
         }}
       />
       <div
-        className="bg-nebula-b absolute top-1/4 -right-28 h-[520px] w-[560px] rounded-full opacity-50 will-change-transform dark:opacity-40"
+        className="bg-nebula-b absolute top-1/4 -right-28 h-[540px] w-[600px] rounded-full opacity-60 will-change-transform dark:opacity-40"
         style={{
           background:
             'radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(91, 75, 255, 0.15) 48%, transparent 72%)',
         }}
       />
       <div
-        className="bg-nebula-a absolute -bottom-36 left-1/4 h-[440px] w-[540px] rounded-full opacity-40 will-change-transform dark:opacity-35"
+        className="bg-nebula-a absolute -bottom-36 left-1/4 h-[460px] w-[560px] rounded-full opacity-55 will-change-transform dark:opacity-35"
         style={{
           background:
-            'radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(251, 191, 36, 0.14) 46%, transparent 72%)',
+            'radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(16, 185, 129, 0.14) 48%, transparent 72%)',
         }}
       />
 

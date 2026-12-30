@@ -4,6 +4,7 @@ import { AppShell } from '@/components/AppShell';
 import { HomeClient } from '@/components/pages/HomeClient';
 import { SkillsClient } from '@/components/pages/SkillsClient';
 import { ExperienceClient } from '@/components/pages/ExperienceClient';
+import { ProjectsClient } from '@/components/pages/ProjectsClient';
 import { AboutClient } from '@/components/pages/AboutClient';
 import { ContactClient } from '@/components/pages/ContactClient';
 import { NotFoundClient } from '@/components/pages/NotFoundClient';
@@ -28,7 +29,7 @@ describe('Portfolio Next.js App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders decluttered Home story without Recruiter Mode and with single-occurrence facts', async () => {
+  it('renders Story Mode Home with continuous cosmic scenes and no Recruiter Mode or card clutter', async () => {
     render(
       <AppShell>
         <HomeClient />
@@ -39,10 +40,12 @@ describe('Portfolio Next.js App', () => {
       await screen.findByRole('heading', { name: /Parichay Gupta/i })
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/^Full Stack Engineer$/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/I build apps that stay fast when lots of people use them\./i)
-    ).toBeInTheDocument();
+      screen.getByText(/I build apps that stay fast when lots of people use them\./i).textContent
+    ).toMatch(/Full Stack Engineer, 6 years\./i);
+
+    expect(screen.queryByRole('button', { name: /^Play$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Skip$/i })).not.toBeInTheDocument();
 
     expect(
       screen.getByRole('status', { name: /Minimal mode button hint/i })
@@ -57,28 +60,26 @@ describe('Portfolio Next.js App', () => {
     });
     expect(window.sessionStorage.getItem('pg_home_button_hints_seen')).toBe('1');
 
-    // Recruiter Mode removed because /minimal exists
-    expect(screen.queryByRole('button', { name: /Recruiter Mode/i })).not.toBeInTheDocument();
+    // Recruiter Mode toggle present in header and switches to static summary view
+    const recruiterBtn = screen.getByRole('button', { name: /Recruiter Mode/i });
+    expect(recruiterBtn).toBeInTheDocument();
 
-    // Story chapters and 3 stat cards + 3 featured project cards + CTAs
-    expect(screen.getByRole('heading', { name: /What I can do/i })).toBeInTheDocument();
+    // Story scenes in order
+    expect(screen.getByRole('heading', { name: /College in Indore, 2016–2020\./i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Cognizant, 2020–2024: apps for 100k\+ people a day\./i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /KPMG, 2024–now: faster reports, safer systems\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /480\+ coding puzzles solved\./i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /All skills/i })).toHaveAttribute('href', '/skills');
 
-    expect(screen.getByRole('heading', { name: /Where I've been/i })).toBeInTheDocument();
-    expect(screen.getByText(/College in Indore/i)).toBeInTheDocument();
-    expect(screen.getByText(/480\+ problems solved/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /My experience/i })).toHaveAttribute(
-      'href',
-      '/experience'
-    );
-
-    expect(screen.getByRole('heading', { name: /What I built/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /All projects/i })).toHaveAttribute(
-      'href',
-      '/projects'
-    );
+    expect(screen.getByRole('heading', { name: /Three projects/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /All projects/i })).toHaveAttribute('href', '/projects');
 
     expect(screen.getByRole('heading', { name: /Say hello/i })).toBeInTheDocument();
+    expect(screen.getByTestId('home-cosmic-quote')).toBeInTheDocument();
 
     // Removed Home clutter should be absent
     expect(screen.queryByText(/Deep-Space Highlights/i)).not.toBeInTheDocument();
@@ -94,6 +95,12 @@ describe('Portfolio Next.js App', () => {
     if (scatterTarget) {
       fireEvent.click(scatterTarget);
     }
+
+    fireEvent.click(recruiterBtn);
+    expect(screen.getByText(/Recruiter Quick View/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Download Resume/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Interactive View/i }));
+    expect(screen.queryByText(/Recruiter Quick View/i)).not.toBeInTheDocument();
   });
 
   it('toggles dark/light theme and persists to localStorage', async () => {
@@ -222,6 +229,29 @@ describe('Portfolio Next.js App', () => {
       'href',
       '/contact'
     );
+  });
+
+  it('renders Projects planets that zoom into case study details on click', async () => {
+    render(
+      <AppShell>
+        <ProjectsClient />
+      </AppShell>
+    );
+
+    expect(await screen.findByRole('heading', { name: /^Projects$/i })).toBeInTheDocument();
+    const zoomBtn = screen.getByRole('button', { name: /Zoom into Social Media Application/i });
+    fireEvent.click(zoomBtn);
+
+    const dialog = await screen.findByRole('dialog', { name: /Social Media Application/i });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.textContent).toMatch(/01 · Problem/i);
+    expect(dialog.textContent).toMatch(/02 · Solution/i);
+    expect(dialog.textContent).toMatch(/03 · Impact/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Close project details/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /Social Media Application/i })).not.toBeInTheDocument();
+    });
   });
 
   it('renders playful 404 page on unknown routes', async () => {

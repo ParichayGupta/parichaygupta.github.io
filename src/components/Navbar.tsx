@@ -9,6 +9,7 @@ import {
   FiMoon,
   FiCommand,
   FiX,
+  FiBriefcase,
 } from 'react-icons/fi';
 import { PROFILE } from '@/data/profile';
 import { useTheme } from '@/context/ThemeContext';
@@ -39,7 +40,7 @@ export function Navbar({
   homeHintsReady = true,
 }: NavbarProps) {
   const pathname = usePathname();
-  const { theme, mounted, toggleTheme } = useTheme();
+  const { theme, mounted, toggleTheme, recruiterMode, toggleRecruiterMode, setRecruiterMode } = useTheme();
   const [minimalHintOpen, setMinimalHintOpen] = useState(false);
   const [themeHintOpen, setThemeHintOpen] = useState(false);
   const [pendingTarget, setPendingTarget] = useState<string | null>(null);
@@ -103,6 +104,10 @@ export function Navbar({
           <div className="flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1.5 sm:gap-2 sm:px-3 dark:bg-[#0c0a1d]/90">
             <Link
               href="/"
+              onClick={() => {
+                setPendingTarget('/');
+                setRecruiterMode(false);
+              }}
               className="group relative inline-flex items-center px-2 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <svg
@@ -235,9 +240,25 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Top-Right: Command Palette & Theme Toggle */}
+        {/* Top-Right: Recruiter Mode, Command Palette & Theme Toggle */}
         <div className="pointer-events-auto relative rounded-full bg-gradient-to-r from-accent/35 via-berry/35 to-sunny/40 p-[1px] shadow-[0_8px_24px_-10px_rgba(91,75,255,0.22)] dark:from-sky/35 dark:via-accent/35 dark:to-sunny/40 dark:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.75)]">
           <div className="flex items-center gap-1 rounded-full bg-white/90 px-1.5 py-1.5 sm:gap-1.5 sm:px-2 dark:bg-[#0c0a1d]/90">
+            <button
+              type="button"
+              onClick={toggleRecruiterMode}
+              aria-pressed={recruiterMode}
+              title="Toggle Recruiter Mode (Static Summary)"
+              className={`inline-flex h-6 items-center gap-1 rounded-full border px-2 font-mono text-[10px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-7 sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
+                recruiterMode
+                  ? 'border-transparent bg-gradient-to-r from-coral via-berry to-accent text-white shadow-sm'
+                  : 'border-black/10 bg-white/95 text-ink hover:border-coral/60 dark:border-white/15 dark:bg-white/10 dark:text-chalk'
+              }`}
+            >
+              <FiBriefcase className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Recruiter Mode</span>
+              <span className="sm:hidden">Recruiter</span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenCommandPalette}
@@ -342,7 +363,10 @@ export function Navbar({
                 <Link
                   key={stop.id}
                   href={stop.to}
-                  onClick={() => setPendingTarget(stop.to)}
+                  onClick={() => {
+                    setPendingTarget(stop.to);
+                    setRecruiterMode(false);
+                  }}
                   aria-current={isCurrentRoute ? 'page' : undefined}
                   className={`group relative flex flex-col items-center justify-center rounded-2xl px-0.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 sm:min-w-[74px] sm:px-2.5 sm:py-1.5 dark:focus-visible:ring-offset-[#0d0a1f] ${
                     isCurrentRoute

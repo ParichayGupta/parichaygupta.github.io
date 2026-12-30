@@ -12,6 +12,7 @@ import {
   FiUser,
   FiMail,
   FiSun,
+  FiBriefcase,
   FiCopy,
   FiExternalLink,
   FiFileText,
@@ -38,7 +39,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, toggleRecruiterMode, setRecruiterMode } = useTheme();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -60,6 +61,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         label: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`,
         icon: FiSun,
         run: (e) => toggleTheme(e),
+      },
+      {
+        id: 'act-recruiter',
+        group: 'Actions',
+        label: 'Toggle Recruiter Mode (Static Summary)',
+        icon: FiBriefcase,
+        run: () => toggleRecruiterMode(),
       },
       {
         id: 'act-copy-email',
@@ -101,7 +109,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         },
       },
     ],
-    [router, theme, toggleTheme]
+    [router, theme, toggleTheme, toggleRecruiterMode]
   );
 
   const filtered = useMemo(() => {
@@ -142,13 +150,14 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       } else if (e.key === 'Enter' && filtered[activeIndex]) {
         e.preventDefault();
         const item = filtered[activeIndex];
+        if (item.group === 'Navigate') setRecruiterMode(false);
         item.run(e);
         if (!item.keepOpen) onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, filtered, activeIndex, onClose]);
+  }, [open, filtered, activeIndex, onClose, setRecruiterMode]);
 
   return (
     <AnimatePresence>

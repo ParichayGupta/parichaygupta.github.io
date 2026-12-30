@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
+import { useTheme } from '@/context/ThemeContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ScrollProgress } from '@/components/ScrollProgress';
 import { CursorSpotlight } from '@/components/CursorSpotlight';
 import { CommandPalette } from '@/components/CommandPalette';
+import { RecruiterView } from '@/components/RecruiterView';
 import { SpaceBootSplash } from '@/components/SpaceBootSplash';
 import { SpaceAmbience } from '@/components/SpaceAmbience';
 import { CosmicRouteLoader } from '@/components/CosmicRouteLoader';
@@ -25,6 +27,7 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const reduced = useReducedMotion();
+  const { recruiterMode } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showBoot, setShowBoot] = useState(false);
   const activeRouteRef = useRef<string | null>(pathname);
@@ -62,7 +65,7 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
 
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      if (paletteOpen || showBoot) return;
+      if (paletteOpen || showBoot || recruiterMode) return;
 
       const target = e.target as HTMLElement | null;
       if (target) {
@@ -92,30 +95,36 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pathname, router, paletteOpen, showBoot]);
+  }, [pathname, router, paletteOpen, showBoot, recruiterMode]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col bg-[#fbf7ff] dark:bg-[#090714]">
+      <div className="relative flex min-h-screen flex-col bg-[#fff9f5] dark:bg-[#090714]">
         <AnimatePresence>
-          {showBoot && <SpaceBootSplash onDone={finishBoot} />}
+          {showBoot && !recruiterMode && <SpaceBootSplash onDone={finishBoot} />}
         </AnimatePresence>
 
-        <SpaceAmbience />
-        <ScrollProgress />
-        <CosmicRouteLoader />
-        <CursorSpotlight />
+        {!recruiterMode && <SpaceAmbience />}
+        {!recruiterMode && <ScrollProgress />}
+        {!recruiterMode && <CosmicRouteLoader />}
+        {!recruiterMode && <CursorSpotlight />}
         <Navbar
           onOpenCommandPalette={() => setPaletteOpen(true)}
           onSwitchToMinimal={onSwitchToMinimal}
-          homeHintsReady={!showBoot}
+          homeHintsReady={!showBoot && !recruiterMode}
         />
 
-        <main className="relative z-10 flex-1">
-          <div key={pathname} className={reduced ? '' : 'animate-page-enter'}>
-            {children}
+        {recruiterMode ? (
+          <div className="relative z-10 flex-1">
+            <RecruiterView />
           </div>
-        </main>
+        ) : (
+          <main className="relative flex-1">
+            <div key={pathname} className={reduced ? '' : 'animate-page-enter'}>
+              {children}
+            </div>
+          </main>
+        )}
 
         <Footer />
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

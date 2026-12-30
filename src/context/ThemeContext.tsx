@@ -25,6 +25,9 @@ interface ThemeContextValue {
   theme: Theme;
   mounted: boolean;
   toggleTheme: (event?: ReactMouseEvent<HTMLElement> | KeyboardEvent) => void;
+  recruiterMode: boolean;
+  setRecruiterMode: React.Dispatch<React.SetStateAction<boolean>>;
+  toggleRecruiterMode: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -39,6 +42,7 @@ function resolveClientTheme(): Theme {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark');
   const [mounted, setMounted] = useState(false);
+  const [recruiterMode, setRecruiterMode] = useState(false);
 
   useEffect(() => {
     const initial = resolveClientTheme();
@@ -123,12 +127,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [theme]
   );
 
+  const toggleRecruiterMode = useCallback(() => {
+    setRecruiterMode((prev) => !prev);
+  }, []);
+
   return (
     <ThemeContext.Provider
       value={{
         theme,
         mounted,
         toggleTheme,
+        recruiterMode,
+        setRecruiterMode,
+        toggleRecruiterMode,
       }}
     >
       {children}
