@@ -77,6 +77,7 @@ export function TextScatter({ text, className = '' }: TextScatterProps) {
   const wrapperRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const trailRefs = useRef<Array<Array<HTMLSpanElement | null>>>([]);
   const physicsRef = useRef<LetterPhysics[]>([]);
+  const lastPhaseRef = useRef<Array<LetterPhase | undefined>>([]);
   const reducedRef = useRef(false);
 
   // Rolling pointer sample window for accurate px/ms speed & direction
@@ -112,15 +113,18 @@ export function TextScatter({ text, className = '' }: TextScatterProps) {
     const glyph = glyphRefs.current[idx];
     if (!glyph) return;
 
-    glyph.setAttribute('data-phase', p.phase);
+    if (lastPhaseRef.current[idx] !== p.phase) {
+      lastPhaseRef.current[idx] = p.phase;
+      glyph.setAttribute('data-phase', p.phase);
+      glyph.setAttribute('data-floating', p.phase === 'floating' ? 'true' : 'false');
+    }
+
     if (p.phase === 'home') {
       glyph.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)';
       glyph.style.opacity = '1';
-      glyph.setAttribute('data-floating', 'false');
     } else {
       glyph.style.transform = `translate3d(${renderX.toFixed(2)}px, ${renderY.toFixed(2)}px, 0) rotate(${renderRot.toFixed(2)}deg)`;
       glyph.style.opacity = p.opacity.toFixed(3);
-      glyph.setAttribute('data-floating', p.phase === 'floating' ? 'true' : 'false');
     }
 
     const trails = trailRefs.current[idx];

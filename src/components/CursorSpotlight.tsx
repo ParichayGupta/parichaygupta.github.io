@@ -5,14 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], input, textarea, select, [data-interactive="true"]';
 
-/**
- * Normalizes angle deltas across -180..+180 so the spacecraft banks smoothly without flipping.
- */
-function lerpAngle(current: number, target: number, factor: number): number {
-  let diff = ((target - current + 540) % 360) - 180;
-  return current + diff * factor;
-}
+const REST_ANGLE = -28; // poised up-left cursor silhouette at rest
 
+/**
+ * High-responsiveness GPU-only Spacecraft Cursor:
+ * - Zero-lag 1:1 pointer coordinates on nose targeting pip (18, 5)
+ * - Gentle aerodynamic wing bank on horizontal motion (clamped so it never flips upside down)
+ * - Caches interactive target lookup cleanly without layout reads or SVG filter rasterization
+ */
 export function CursorSpotlight() {
   const spotRef = useRef<HTMLDivElement | null>(null);
   const shipRef = useRef<HTMLDivElement | null>(null);
@@ -32,42 +32,45 @@ export function CursorSpotlight() {
     let cursorX = -200;
     let cursorY = -200;
     let prevX = -200;
-    let prevY = -200;
-    let currentAngle = -35;
-    let targetAngle = -35;
+    let currentAngle = REST_ANGLE;
+    let targetAngle = REST_ANGLE;
+    let lastMoveTime = 0;
+    let lastTargetEl: EventTarget | null = null;
     let isInteractive = false;
     let isPressed = false;
+    let lastAppliedScale = 1;
     let visible = false;
 
-    const apply = () => {
-      rafId = 0;
-      currentAngle = lerpAngle(currentAngle, targetAngle, 0.28);
-
-      if (spotRef.current) {
-        spotRef.current.style.transform = `translate3d(${cursorX - 220}px, ${cursorY - 220}px, 0)`;
-        spotRef.current.style.opacity = visible ? '' : '0';
-      }
-
+    const renderTransform = () => {
       if (shipRef.current) {
         shipRef.current.style.transform = `translate3d(${cursorX - 18}px, ${cursorY - 5}px, 0) rotate(${currentAngle.toFixed(1)}deg)`;
         shipRef.current.style.opacity = visible ? '1' : '0';
       }
-
-      if (innerRef.current) {
-        const scale = isPressed ? 0.9 : isInteractive ? 1.16 : 1;
-        innerRef.current.style.transform = `scale(${scale})`;
+      if (spotRef.current) {
+        spotRef.current.style.transform = `translate3d(${cursorX - 130}px, ${cursorY - 130}px, 0)`;
+        spotRef.current.style.opacity = visible ? '0.46' : '0';
       }
-
-      // Keep settling bank angle cleanly for a moment after pointer stops
-      const diff = Math.abs(((targetAngle - currentAngle + 540) % 360) - 180);
-      if (diff > 0.6 && visible) {
-        rafId = window.requestAnimationFrame(apply);
+      if (innerRef.current) {
+        const scale = isPressed ? 0.9 : isInteractive ? 1.14 : 1;
+        if (scale !== lastAppliedScale) {
+          lastAppliedScale = scale;
+          innerRef.current.style.transform = `scale(${scale})`;
+        }
       }
     };
 
-    const schedule = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(apply);
+    const tickBank = (now: number) => {
+      rafId = 0;
+      // Gently glide back toward poised rest angle shortly after cursor stops
+      if (now - lastMoveTime > 90) {
+        targetAngle = REST_ANGLE;
+      }
+
+      currentAngle += (targetAngle - currentAngle) * 0.22;
+      renderTransform();
+
+      if (visible && Math.abs(targetAngle - currentAngle) > 0.35) {
+        rafId = window.requestAnimationFrame(tickBank);
       }
     };
 
@@ -76,39 +79,43 @@ export function CursorSpotlight() {
       visible = true;
       cursorX = e.clientX;
       cursorY = e.clientY;
+      lastMoveTime = performance.now();
 
       if (prevX >= 0) {
         const dx = cursorX - prevX;
-        const dy = cursorY - prevY;
-        const distSq = dx * dx + dy * dy;
-        if (distSq > 9) {
-          targetAngle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
-          prevX = cursorX;
-          prevY = cursorY;
-        }
-      } else {
-        prevX = cursorX;
-        prevY = cursorY;
+        const bank = Math.max(-22, Math.min(22, dx * 0.9));
+        targetAngle = REST_ANGLE + bank;
+      }
+      prevX = cursorX;
+
+      if (e.target !== lastTargetEl) {
+        lastTargetEl = e.target;
+        const el = e.target as Element | null;
+        isInteractive = Boolean(el && el.closest(INTERACTIVE_SELECTOR));
       }
 
-      const targetEl = e.target as Element | null;
-      isInteractive = Boolean(targetEl && targetEl.closest(INTERACTIVE_SELECTOR));
-      schedule();
+      // Immediate 1:1 coordinate update (zero rubber-band delay), with rAF handling smooth wing bank
+      renderTransform();
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tickBank);
+      }
     };
 
     const onDown = () => {
       isPressed = true;
-      schedule();
+      renderTransform();
     };
 
     const onUp = () => {
       isPressed = false;
-      schedule();
+      renderTransform();
     };
 
     const onLeave = () => {
       visible = false;
-      schedule();
+      prevX = -200;
+      lastTargetEl = null;
+      renderTransform();
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -133,33 +140,35 @@ export function CursorSpotlight() {
       <div
         ref={spotRef}
         aria-hidden="true"
-        style={{ transform: 'translate3d(-400px, -400px, 0)', contain: 'layout style paint' }}
-        className="pointer-events-none fixed top-0 left-0 z-30 h-[440px] w-[440px] rounded-full opacity-60 will-change-transform dark:opacity-50"
+        style={{
+          transform: 'translate3d(-280px, -280px, 0)',
+          opacity: 0,
+          contain: 'strict',
+        }}
+        className="pointer-events-none fixed top-0 left-0 z-30 h-[260px] w-[260px] rounded-full will-change-transform"
       >
-        <div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(236,72,153,0.14)_0%,rgba(91,75,255,0.10)_32%,rgba(56,189,248,0.06)_55%,rgba(251,191,36,0.03)_70%,transparent_78%)] dark:bg-[radial-gradient(circle,rgba(236,72,153,0.18)_0%,rgba(139,124,255,0.14)_34%,rgba(56,189,248,0.08)_58%,transparent_78%)]" />
+        <div className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(236,72,153,0.12)_0%,rgba(91,75,255,0.08)_36%,rgba(56,189,248,0.04)_60%,transparent_76%)] dark:bg-[radial-gradient(circle,rgba(236,72,153,0.16)_0%,rgba(139,124,255,0.12)_38%,rgba(56,189,248,0.06)_62%,transparent_76%)]" />
       </div>
 
-      {/* Precision Spacecraft Cursor (nose hotspot sits exactly at (18, 5) == clientX, clientY) */}
+      {/* Zero-lag GPU-composited Spacecraft Cursor */}
       <div
         ref={shipRef}
         aria-hidden="true"
         style={{
-          transform: 'translate3d(-200px, -200px, 0) rotate(-35deg)',
+          transform: `translate3d(-200px, -200px, 0) rotate(${REST_ANGLE}deg)`,
           transformOrigin: '18px 5px',
           opacity: 0,
+          contain: 'layout style',
+          backfaceVisibility: 'hidden',
         }}
         className="pointer-events-none fixed top-0 left-0 z-[100] h-9 w-9 will-change-transform"
       >
         <div
           ref={innerRef}
           style={{ transformOrigin: '18px 5px' }}
-          className="h-full w-full transition-transform duration-150"
+          className="h-full w-full transition-transform duration-100 ease-out"
         >
-          <svg
-            viewBox="0 0 36 36"
-            className="h-9 w-9 drop-shadow-[0_2px_6px_rgba(91,75,255,0.55)]"
-            fill="none"
-          >
+          <svg viewBox="0 0 36 36" className="h-9 w-9" fill="none">
             <defs>
               <linearGradient id="ship-hull-grad" x1="18" y1="5" x2="18" y2="27" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#ffffff" />
@@ -178,15 +187,8 @@ export function CursorSpotlight() {
               </linearGradient>
             </defs>
 
-            {/* Pulsing Ion Plasma Thruster Flame */}
-            <g className="spacecraft-thruster">
-              <path
-                d="M15.4 26L18 34.5L20.6 26H15.4Z"
-                fill="url(#ship-flame-grad)"
-              />
-            </g>
-
-            {/* Delta Starfighter Wings */}
+            <circle cx="18" cy="18" r="13" fill="#5b4bff" fillOpacity="0.12" />
+            <path d="M15.4 26L18 34.2L20.6 26H15.4Z" fill="url(#ship-flame-grad)" />
             <path
               d="M18 11L29.5 24.5L22.5 23.2L18 26.5L13.5 23.2L6.5 24.5L18 11Z"
               fill="url(#ship-wing-grad)"
@@ -194,8 +196,6 @@ export function CursorSpotlight() {
               strokeWidth="1.1"
               strokeLinejoin="round"
             />
-
-            {/* Main Spacecraft Fuselage */}
             <path
               d="M18 5L22 18.5L20.2 26H15.8L14 18.5L18 5Z"
               fill="url(#ship-hull-grad)"
@@ -203,12 +203,8 @@ export function CursorSpotlight() {
               strokeWidth="1.1"
               strokeLinejoin="round"
             />
-
-            {/* Glowing Canopy Viewport */}
             <ellipse cx="18" cy="14.5" rx="2.1" ry="3.8" fill="#38bdf8" stroke="#1e1b4b" strokeWidth="0.9" />
             <ellipse cx="17.4" cy="13.6" rx="0.7" ry="1.4" fill="#ffffff" fillOpacity="0.9" />
-
-            {/* Nose Navigation Targeting Beacon right at exact pointer hotspot (18, 5) */}
             <circle cx="18" cy="5" r="2.1" fill="#fbbf24" stroke="#1e1b4b" strokeWidth="0.9" />
           </svg>
         </div>
@@ -216,3 +212,4 @@ export function CursorSpotlight() {
     </>
   );
 }
+  

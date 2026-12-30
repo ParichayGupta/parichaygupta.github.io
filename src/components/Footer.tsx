@@ -12,7 +12,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-black/10 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-[#090714]/85">
+    <footer className="cv-section relative z-10 overflow-hidden border-t border-black/10 bg-white/88 dark:border-white/10 dark:bg-[#090714]/90">
       {/* Top Prismatic Galaxy Rim */}
       <div
         aria-hidden="true"

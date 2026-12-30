@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -15,6 +15,9 @@ import {
 import { PROFILE } from '@/data/profile';
 import { useTheme } from '@/context/ThemeContext';
 
+const HOME_HINTS_SESSION_KEY = 'pg_home_button_hints_seen';
+const HOME_HINTS_DURATION_MS = 11500;
+
 const NAV_ITEMS = [
   { to: '/', label: 'Home', pill: 'from-coral/20 to-sunny/25 text-ink dark:text-chalk' },
   { to: '/explore', label: 'Galaxy Wall', pill: 'from-sunny/25 via-coral/20 to-berry/25 text-ink dark:text-chalk' },
@@ -28,13 +31,64 @@ const NAV_ITEMS = [
 interface NavbarProps {
   onOpenCommandPalette: () => void;
   onSwitchToMinimal?: () => void;
+  homeHintsReady?: boolean;
 }
 
-export function Navbar({ onOpenCommandPalette, onSwitchToMinimal }: NavbarProps) {
+export function Navbar({
+  onOpenCommandPalette,
+  onSwitchToMinimal,
+  homeHintsReady = true,
+}: NavbarProps) {
   const pathname = usePathname();
   const { theme, mounted, toggleTheme, recruiterMode, toggleRecruiterMode, setRecruiterMode } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [minimalHintOpen, setMinimalHintOpen] = useState(false);
+  const [themeHintOpen, setThemeHintOpen] = useState(false);
   const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (pathname !== '/' || !homeHintsReady) {
+      setMinimalHintOpen(false);
+      setThemeHintOpen(false);
+      return;
+    }
+
+    try {
+      if (window.sessionStorage.getItem(HOME_HINTS_SESSION_KEY) === '1') {
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    setMinimalHintOpen(true);
+    setThemeHintOpen(true);
+
+    const timer = window.setTimeout(() => {
+      setMinimalHintOpen(false);
+      setThemeHintOpen(false);
+      try {
+        window.sessionStorage.setItem(HOME_HINTS_SESSION_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+    }, HOME_HINTS_DURATION_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [pathname, homeHintsReady]);
+
+  const dismissHints = () => {
+    setMinimalHintOpen(false);
+    setThemeHintOpen(false);
+    try {
+      window.sessionStorage.setItem(HOME_HINTS_SESSION_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   return (
     <header className="liquid-glass-header sticky top-0 z-40">
@@ -117,19 +171,73 @@ export function Navbar({ onOpenCommandPalette, onSwitchToMinimal }: NavbarProps)
           </Link>
 
           {onSwitchToMinimal && (
-            <button
-              type="button"
-              onClick={onSwitchToMinimal}
-              title="Switch to minimal version"
-              aria-label="Switch to minimal version"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/60 bg-white/55 text-black/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md transition-colors hover:border-black/25 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/20 dark:bg-white/8 dark:text-white/65 dark:hover:border-white/35 dark:hover:text-chalk"
-            >
-              <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
-                <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
-                <line x1="5" y1="6" x2="11" y2="6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                <line x1="5" y1="9.5" x2="9" y2="9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              </svg>
-            </button>
+            <div className="relative inline-flex shrink-0 items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  dismissHints();
+                  onSwitchToMinimal();
+                }}
+                title="Switch to minimal version"
+                aria-label="Switch to minimal version"
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-full border bg-white/75 text-black/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-all hover:border-black/25 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:bg-white/10 dark:text-white/65 dark:hover:border-white/35 dark:hover:text-chalk ${
+                  minimalHintOpen
+                    ? 'border-sky/80 ring-2 ring-sky/60 shadow-[0_0_14px_rgba(56,189,248,0.45)] dark:border-sunny/80 dark:ring-sunny/55'
+                    : 'border-white/60 dark:border-white/20'
+                }`}
+              >
+                <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
+                  <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
+                  <line x1="5" y1="6" x2="11" y2="6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                  <line x1="5" y1="9.5" x2="9" y2="9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
+              </button>
+
+              <AnimatePresence>
+                {minimalHintOpen && (
+                  <motion.div
+                    role="status"
+                    aria-label="Minimal mode button hint"
+                    initial={reduced ? undefined : { opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -4, scale: 0.97 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute top-[calc(100%+12px)] left-1/2 z-50 w-[166px] -translate-x-[76%] sm:w-[228px] sm:-translate-x-1/2"
+                  >
+                    <div className="relative rounded-2xl bg-gradient-to-br from-sky/75 via-accent/65 to-berry/65 p-[1.5px] shadow-[0_14px_30px_-8px_rgba(15,14,23,0.45)]">
+                      {/* Upward pointer arrow aiming straight at Minimal button */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-[5.5px] left-[76%] h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-t border-l border-sky/80 bg-white dark:border-accent-bright/80 dark:bg-[#13102b] sm:left-1/2"
+                      />
+                      <div className="relative overflow-hidden rounded-[14.5px] bg-white px-3 py-2.5 text-ink dark:bg-[#13102b] dark:text-chalk">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent dark:text-sky">
+                            Minimal Mode
+                          </span>
+                          <button
+                            type="button"
+                            onClick={dismissHints}
+                            aria-label="Dismiss minimal mode tip"
+                            className="-mr-1 -mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-black/45 hover:text-coral dark:text-white/50 dark:hover:text-sunny"
+                          >
+                            <FiX className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-snug text-black/75 dark:text-slate-200/90">
+                          Click here anytime to switch to the clean Minimal portfolio.
+                        </p>
+                        {!reduced && (
+                          <div className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+                            <div className="hint-timer-bar h-full w-full bg-gradient-to-r from-sky via-accent to-berry" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           )}
         </div>
 
@@ -157,7 +265,7 @@ export function Navbar({ onOpenCommandPalette, onSwitchToMinimal }: NavbarProps)
                         ? { duration: 0 }
                         : { type: 'spring', stiffness: 560, damping: 36 }
                     }
-                    className={`absolute inset-0 -z-10 rounded-full border border-white/60 bg-gradient-to-r ${item.pill} shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:border-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]`}
+                    className={`absolute inset-0 -z-10 rounded-full border border-white/60 bg-gradient-to-r ${item.pill} shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]`}
                   />
                 )}
                 {item.label}
@@ -172,10 +280,10 @@ export function Navbar({ onOpenCommandPalette, onSwitchToMinimal }: NavbarProps)
             type="button"
             onClick={toggleRecruiterMode}
             aria-pressed={recruiterMode}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-medium backdrop-blur-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               recruiterMode
                 ? 'border-transparent bg-gradient-to-r from-coral via-berry to-accent text-white shadow-sm'
-                : 'border-white/60 bg-white/55 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] hover:border-coral/60 dark:border-white/20 dark:bg-white/8 dark:text-chalk'
+                : 'border-white/60 bg-white/75 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] hover:border-coral/60 dark:border-white/20 dark:bg-white/10 dark:text-chalk'
             }`}
           >
             <FiBriefcase className="h-3.5 w-3.5" aria-hidden="true" />
@@ -187,31 +295,85 @@ export function Navbar({ onOpenCommandPalette, onSwitchToMinimal }: NavbarProps)
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Open command palette"
-            className="hidden items-center gap-1.5 rounded-full border border-white/60 bg-white/55 px-2.5 py-1.5 font-mono text-xs text-black/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md transition-colors hover:border-sky hover:text-ink sm:inline-flex dark:border-white/20 dark:bg-white/8 dark:text-white/75 dark:hover:text-chalk"
+            className="hidden items-center gap-1.5 rounded-full border border-white/60 bg-white/75 px-2.5 py-1.5 font-mono text-xs text-black/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-colors hover:border-sky hover:text-ink sm:inline-flex dark:border-white/20 dark:bg-white/10 dark:text-white/75 dark:hover:text-chalk"
           >
             <FiCommand className="h-3.5 w-3.5 text-accent dark:text-sky" aria-hidden="true" />
             <span>K</span>
           </button>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={mounted && theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-white/55 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md transition-colors hover:border-sunny dark:border-white/20 dark:bg-white/8 dark:text-chalk"
-          >
-            {mounted && theme === 'light' ? (
-              <FiMoon className="h-4 w-4 text-accent" aria-hidden="true" />
-            ) : (
-              <FiSun className="h-4 w-4 text-sunny" aria-hidden="true" />
-            )}
-          </button>
+          <div className="relative inline-flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={(e) => {
+                dismissHints();
+                toggleTheme(e);
+              }}
+              aria-label={mounted && theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border bg-white/75 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-all hover:border-sunny dark:bg-white/10 dark:text-chalk ${
+                themeHintOpen
+                  ? 'border-coral/80 ring-2 ring-coral/55 shadow-[0_0_16px_rgba(251,191,36,0.45)] dark:border-sunny/80 dark:ring-sunny/60'
+                  : 'border-white/60 dark:border-white/20'
+              }`}
+            >
+              {mounted && theme === 'light' ? (
+                <FiMoon className="h-4 w-4 text-accent" aria-hidden="true" />
+              ) : (
+                <FiSun className="h-4 w-4 text-sunny" aria-hidden="true" />
+              )}
+            </button>
+
+            <AnimatePresence>
+              {themeHintOpen && (
+                <motion.div
+                  role="status"
+                  aria-label="Universe theme toggle hint"
+                  initial={reduced ? undefined : { opacity: 0, y: -6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -4, scale: 0.97 }}
+                  transition={{ duration: 0.22, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute top-[calc(100%+12px)] right-[-44px] z-50 w-[168px] sm:right-0 sm:w-[244px]"
+                >
+                  <div className="relative rounded-2xl bg-gradient-to-br from-sunny/80 via-coral/70 to-accent/70 p-[1.5px] shadow-[0_14px_30px_-8px_rgba(15,14,23,0.45)]">
+                    {/* Upward pointer arrow aiming straight at Dark/Light theme button */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-[5.5px] right-[56px] h-2.5 w-2.5 rotate-45 border-t border-l border-coral/75 bg-white dark:border-sunny/75 dark:bg-[#13102b] sm:right-[12px]"
+                    />
+                    <div className="relative overflow-hidden rounded-[14.5px] bg-white px-3 py-2.5 text-ink dark:bg-[#13102b] dark:text-chalk">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-coral dark:text-sunny">
+                          Universe Theme
+                        </span>
+                        <button
+                          type="button"
+                          onClick={dismissHints}
+                          aria-label="Dismiss universe theme tip"
+                          className="-mr-1 -mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-black/45 hover:text-coral dark:text-white/50 dark:hover:text-sunny"
+                        >
+                          <FiX className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <p className="mt-1 text-[11px] leading-snug text-black/75 dark:text-slate-200/90">
+                        Switch Dark Space or Light Nebula anytime to match the universe mood.
+                      </p>
+                      {!reduced && (
+                        <div className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+                          <div className="hint-timer-bar h-full w-full bg-gradient-to-r from-sunny via-coral to-accent" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-white/55 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md md:hidden dark:border-white/20 dark:bg-white/8 dark:text-chalk"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-white/75 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] md:hidden dark:border-white/20 dark:bg-white/10 dark:text-chalk"
           >
             {mobileOpen ? <FiX className="h-4 w-4" /> : <FiMenu className="h-4 w-4" />}
           </button>

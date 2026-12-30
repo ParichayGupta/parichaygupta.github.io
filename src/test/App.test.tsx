@@ -15,6 +15,7 @@ import { QUOTES } from '@/data/quotes';
 
 describe('Portfolio Next.js App', () => {
   beforeEach(() => {
+    window.sessionStorage.clear();
     window.sessionStorage.setItem('pg_boot_seen', '1');
     window.localStorage.clear();
     document.documentElement.classList.remove('dark');
@@ -30,6 +31,19 @@ describe('Portfolio Next.js App', () => {
     expect(
       await screen.findByRole('heading', { name: /Parichay Gupta/i })
     ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('status', { name: /Minimal mode button hint/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: /Universe theme toggle hint/i })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Dismiss minimal mode tip/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('status', { name: /Minimal mode button hint/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('status', { name: /Universe theme toggle hint/i })).not.toBeInTheDocument();
+    });
+    expect(window.sessionStorage.getItem('pg_home_button_hints_seen')).toBe('1');
 
     expect(
       screen.getByRole('heading', { name: /From Indore Classrooms to/i })

@@ -70,6 +70,7 @@ export function FullShell({ children, onSwitchToMinimal }: FullShellProps) {
         <Navbar
           onOpenCommandPalette={() => setPaletteOpen(true)}
           onSwitchToMinimal={onSwitchToMinimal}
+          homeHintsReady={!showBoot && !recruiterMode}
         />
 
         {recruiterMode ? (

@@ -71,7 +71,10 @@ function TypewriterRoles({ roles }: { roles: string[] }) {
   const text = reduced ? (roles[0] ?? '') : (roles[roleIdx] ?? '').slice(0, charIdx);
 
   return (
-    <span className="inline-flex items-center rounded-full border border-accent/25 bg-gradient-to-r from-accent/12 via-berry/12 to-sky/12 px-3.5 py-1 font-mono text-xs font-medium text-accent sm:text-sm dark:border-sky/30 dark:text-sky">
+    <span
+      style={{ contain: 'layout style' }}
+      className="inline-flex min-w-[260px] items-center justify-center rounded-full border border-accent/25 bg-gradient-to-r from-accent/12 via-berry/12 to-sky/12 px-3.5 py-1 font-mono text-xs font-medium text-accent sm:min-w-[310px] sm:text-sm dark:border-sky/30 dark:text-sky"
+    >
       <span>{text}</span>
       {!reduced && (
         <span
@@ -216,10 +219,12 @@ export function HomeClient() {
       </div>
 
       {/* Act III · Cosmic Mission Orbit Trajectory */}
-      <CosmicOrbitTimeline />
+      <div className="cv-section">
+        <CosmicOrbitTimeline />
+      </div>
 
       {/* Act IV · Featured Exoplanet Projects with Scroll Drift */}
-      <section ref={projectsRef} className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <section ref={projectsRef} className="cv-section mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <ScrollReveal>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <motion.div style={reduced ? undefined : { x: projectsHeaderX }}>
@@ -272,7 +277,7 @@ export function HomeClient() {
       </section>
 
       {/* Moved Left-Section Galaxy Cards at the Bottom of the Home Page */}
-      <section className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
+      <section className="cv-section mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
         <ScrollReveal>
           <div className="mb-6 flex items-center justify-between gap-4">
             <p className="font-mono text-xs uppercase tracking-widest text-accent dark:text-sky">

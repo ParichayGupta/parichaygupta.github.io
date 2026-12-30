@@ -101,7 +101,7 @@ export function QuoteSection() {
 
           <p
             data-testid="home-cosmic-quote"
-            className={`relative z-10 mx-auto max-w-2xl font-serif text-xl tracking-wide text-ink transition-opacity duration-700 sm:text-2xl dark:text-slate-100 ${
+            className={`relative z-10 mx-auto max-w-2xl font-quote text-lg leading-relaxed tracking-wide text-ink transition-opacity duration-700 sm:text-xl dark:text-slate-100 ${
               quote ? 'opacity-100' : 'opacity-0'
             }`}
           >

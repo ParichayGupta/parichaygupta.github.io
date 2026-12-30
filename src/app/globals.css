@@ -9,6 +9,7 @@
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-script: "Caveat", cursive;
+  --font-quote: "Uncial Antiqua", serif;
 
   --color-paper: #fffaf5;
   --color-paper-elevated: #ffffff;
@@ -214,27 +215,34 @@
     inset 0 0 28px rgba(56, 189, 248, 0.12);
 }
 
-/* Liquid Glass Header Bar matching cosmic chromatic refraction */
+/* Liquid Glass Header Bar: translucent multi-stop sheen without expensive per-frame backdrop blur stalls */
 .liquid-glass-header {
-  background-color: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(250, 248, 255, 0.72) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  transform: translateZ(0);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 28px -12px rgba(91, 75, 255, 0.18),
-    0 2px 14px -4px rgba(56, 189, 248, 0.15);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 24px -12px rgba(91, 75, 255, 0.16),
+    0 2px 12px -4px rgba(56, 189, 248, 0.12);
 }
 
 .dark .liquid-glass-header {
-  background-color: rgba(11, 9, 24, 0.46);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 11, 28, 0.86) 0%,
+    rgba(9, 7, 20, 0.74) 100%
+  );
   border-bottom-color: rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -1px 0 rgba(56, 189, 248, 0.14),
-    0 10px 30px -12px rgba(0, 0, 0, 0.65),
-    0 2px 16px -4px rgba(236, 72, 153, 0.16);
+    0 10px 28px -12px rgba(0, 0, 0, 0.6),
+    0 2px 14px -4px rgba(236, 72, 153, 0.14);
 }
 
 @keyframes hero-gradient-flow {
@@ -267,8 +275,8 @@
 }
 
 .hero-glyph-fill[data-floating='true'] {
-  filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.52))
-    drop-shadow(0 0 28px rgba(56, 189, 248, 0.45));
+  filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.52))
+    drop-shadow(0 0 24px rgba(56, 189, 248, 0.42));
 }
 
 .dark .hero-glyph-fill {
@@ -604,20 +612,20 @@
 @keyframes nebula-drift-a {
   0%,
   100% {
-    transform: translate3d(-3%, -2%, 0) scale(1);
+    transform: translate3d(-2%, -1%, 0);
   }
   50% {
-    transform: translate3d(4%, 3%, 0) scale(1.08);
+    transform: translate3d(3%, 2%, 0);
   }
 }
 
 @keyframes nebula-drift-b {
   0%,
   100% {
-    transform: translate3d(3%, 2%, 0) scale(1.04);
+    transform: translate3d(2%, 1%, 0);
   }
   50% {
-    transform: translate3d(-4%, -3%, 0) scale(0.96);
+    transform: translate3d(-3%, -2%, 0);
   }
 }
 
@@ -652,4 +660,23 @@
   transform-box: fill-box;
   transform-origin: center top;
   animation: thruster-pulse 0.28s ease-in-out infinite;
+}
+
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+@keyframes hint-timer-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.hint-timer-bar {
+  transform-origin: left center;
+  animation: hint-timer-shrink 11.5s linear forwards;
 }
